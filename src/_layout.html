@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
+<meta name="robots" content="{{robots}}">
+<!-- Open Graph + Twitter card. `og:*`/`twitter:*` are overridden per product
+     at runtime by product.js; these are the safe site-wide defaults. The default
+     share image is `{{site_url}}/og-default.png` — provide a 1200x630 raster
+     PNG/JPG at that path (og-default.png); SVG og:images are not rendered by
+     WhatsApp/Facebook/Twitter. -->
+<meta property="og:site_name" content="Alex Store">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:image" content="{{site_url}}/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{title}}">
+<meta name="twitter:description" content="{{description}}">
+<meta name="twitter:image" content="{{site_url}}/og-default.png">
 <!-- GitHub Pages cannot send response headers, so the enforceable half of the
      security policy has to travel in the document. Everything is denied by
      default; each origin below is one the page genuinely loads:
@@ -27,6 +44,26 @@
 <link rel="stylesheet" href="./styles.css?v={{version}}">
 <script data-goatcounter="https://mystore.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
+<!-- Structured data: who runs the shop. Only verifiable facts. `telephone`
+     matches the footer WhatsApp number; product pages add Product/Offer JSON-LD
+     at runtime (product.js). CSP: inline non-executable JSON-LD is NOT blocked
+     by this page's strict script-src (verified in Chromium); no unsafe-inline
+     needed. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Store",
+  "name": "Alex Store",
+  "url": "{{site_url}}/",
+  "telephone": "+923288304524",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer service",
+    "telephone": "+923288304524",
+    "url": "https://wa.me/923288304524"
+  }
+}
+</script>
 </head>
 <body>
 

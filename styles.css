@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Store — design tokens
+   Store â€” design tokens
    Values replicated from the Store Desktop / Store Mobile design mockups.
    ========================================================================== */
 
@@ -34,7 +34,7 @@
   --tint-4: #E3D6EE;
 
   /* Type */
-  /* System fonts only — no webfont is fetched, so there is nothing to swap
+  /* System fonts only â€” no webfont is fetched, so there is nothing to swap
      in mid-render. Loading Cormorant/Source Sans over the network made the
      first paint render in the fallback stack (Georgia, which reads heavier)
      and then visibly reflow to the webfont. These stacks are identical on
@@ -56,13 +56,22 @@
      7.3:1 on the dark announce bar but only 1.65:1 on the light page
      background, so each context gets its own value. All are >= 4.5:1
      against the surface they sit on. */
-  --wa-green: #25D366;         /* on dark surfaces — announce bar, footer */
+  --wa-green: #25D366;         /* on dark surfaces â€” announce bar, footer */
   --wa-green-on-light: #0F6B36; /* on the light page background */
   --wa-green-on-accent: #5CEB8F; /* on the purple solid buttons, 4.54:1 */
 
   /* Layout */
   --container: 1200px;
   --gutter: 40px;
+
+  /* Craft (high-end retail refinement): soft rounding, hairline depth,
+     gentle motion. */
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --hairline: 1px solid var(--line);
+  --elevation: 0 1px 2px rgba(46, 38, 56, 0.04), 0 8px 24px rgba(46, 38, 56, 0.06);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   /* Height of the sticky announcement bar. The offer it announced is now a
      claimable voucher (see .voucher), so there is no bar and this defaults to
@@ -143,6 +152,15 @@ h2 {
   font-family: var(--font-display);
   font-weight: 600;
   margin: 0;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Considered keyboard focus, not the browser's default boxy ring. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
 }
 
 /* ==========================================================================
@@ -157,9 +175,20 @@ h2 {
   min-height: 48px;
   font-weight: 600;
   font-size: 16px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   border: 0;
+  border-radius: var(--radius-pill);
   cursor: pointer;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease),
+    border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.btn-solid {
+  box-shadow: var(--elevation);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
 }
 
 .btn-solid {
@@ -193,7 +222,7 @@ h2 {
   gap: 14px;
 }
 
-/* Breadcrumb only — the section heading below carries the page title */
+/* Breadcrumb only â€” the section heading below carries the page title */
 .page-head--tight {
   padding-bottom: 0;
 }
@@ -228,7 +257,7 @@ h2 {
   max-width: 62ch;
 }
 
-/* Section without its own top padding — the page head owns that space */
+/* Section without its own top padding â€” the page head owns that space */
 .shop--flush {
   padding-top: 48px;
 }
@@ -257,9 +286,10 @@ h2 {
   padding: 9px 16px;
   background: transparent;
   color: var(--ink-accent);
-  border: 1px solid var(--line);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
 }
 
 .filter:hover {
@@ -277,7 +307,7 @@ h2 {
    ========================================================================== */
 
 .editorial {
-  padding-top: 72px;
+  padding-top: 88px;
   /* Was 8px, which was only enough because a .notes section used to follow
      here. That section is gone and this is now the last thing in <main>, so
      without this the collections sit almost against the footer. 64px matches
@@ -288,23 +318,36 @@ h2 {
 .collections {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 24px;
+  gap: 28px;
 }
 
-/* Editorial card — deliberately not a link, since collections aren't for sale */
+/* Editorial card â€” deliberately not a link, since collections aren't for sale.
+   Not a hard box: whitespace + hairline, rounded media, gentle hover. */
 .collection-card {
   display: flex;
   flex-direction: column;
   background: var(--surface-light);
-  border: 1px solid var(--line);
+  border: var(--hairline);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.collection-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--elevation);
 }
 
 .collection-card__media {
   width: 100%;
   aspect-ratio: 3 / 2;
-  border-bottom: 1px solid var(--line);
   object-fit: cover;
   display: block;
+  transition: transform 0.4s var(--ease);
+}
+
+.collection-card:hover .collection-card__media {
+  transform: scale(1.04);
 }
 
 .collection-card__body {
@@ -415,7 +458,7 @@ h2 {
 
 /* Search, as a plain icon sitting in the nav row beside the links on
    desktop. It used to be a bordered "Search / Ctrl K" button in the header,
-   which was heavy and — because the header wraps — tended to drop onto its
+   which was heavy and â€” because the header wraps â€” tended to drop onto its
    own line under the store name. Hidden inside the mobile drawer, where the
    header already carries its own icon next to the hamburger. */
 .nav__search {
@@ -494,7 +537,7 @@ h2 {
   display: none;
 }
 
-/* Semantic opt-in toggle — sits between the input and the close button */
+/* Semantic opt-in toggle â€” sits between the input and the close button */
 .search__semantic {
   flex: none;
   display: inline-flex;
@@ -626,7 +669,7 @@ h2 {
   color: var(--ink-accent);
 }
 
-/* Relevance meter — named `__meter`, not `__bar`: `.search__bar` is the
+/* Relevance meter â€” named `__meter`, not `__bar`: `.search__bar` is the
    dialog's input row, and sharing the name made this rule repaint the input
    row in --line while `.search__bar span` styled its icon and close button. */
 .search__meter {
@@ -739,7 +782,7 @@ h2 {
   color: var(--ink-accent);
 }
 
-/* Drawer close button — only meaningful on mobile */
+/* Drawer close button â€” only meaningful on mobile */
 .nav__close {
   display: none;
 }
@@ -782,8 +825,9 @@ h2 {
 }
 
 .hero__title {
-  font-size: 72px;
+  font-size: clamp(44px, 6vw, 78px);
   line-height: 1.02;
+  letter-spacing: -0.02em;
 }
 
 .hero__lede {
@@ -799,7 +843,7 @@ h2 {
   flex-wrap: wrap;
 }
 
-/* Hidden on desktop — the illustration suits the stacked mobile hero, where
+/* Hidden on desktop â€” the illustration suits the stacked mobile hero, where
    it sits under the copy at full width. Shown again below the breakpoint. */
 .hero__media {
   display: none;
@@ -807,7 +851,7 @@ h2 {
   flex: 1 1 380px;
   min-height: 420px;
   background: var(--tint-1);
-  border: 1px solid var(--line);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -830,7 +874,7 @@ h2 {
 
 .placeholder {
   background: var(--tint-1);
-  border: 1px solid var(--line);
+  border-radius: var(--radius);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -845,9 +889,7 @@ h2 {
 
 .shop {
   background: var(--section);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 72px 0;
+  padding: 88px 0;
 }
 
 .section-head {
@@ -856,7 +898,7 @@ h2 {
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 40px;
+  margin-bottom: 48px;
 }
 
 .section-head h2 {
@@ -867,12 +909,17 @@ h2 {
   font-weight: 600;
   border-bottom: 1.5px solid var(--accent);
   padding-bottom: 2px;
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.section-head__link:hover {
+  border-bottom-color: var(--accent-hover);
 }
 
 .products {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 32px 24px;
+  gap: 44px 28px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -887,7 +934,7 @@ h2 {
 /* Uniform cards.
 
    Grid items stretch to the tallest in their row by default, so the <li>
-   boxes were already equal height — but `.product` did not fill them, so
+   boxes were already equal height â€” but `.product` did not fill them, so
    everything below the description sat wherever the text happened to end.
    One product with an extra description line pushed its price and buttons
    down and left the row looking broken.
@@ -904,13 +951,30 @@ h2 {
 
 .product__img {
   aspect-ratio: 4 / 5;
+  /* Reserve the 4/5 box (no layout shift) and crop to fill without distorting
+     photos whose natural aspect ratio differs. */
+  width: 100%;
+  object-fit: cover;
+  border-radius: var(--radius);
   margin-bottom: 4px;
+  transition: transform 0.45s var(--ease);
+}
+
+/* Image link clips a gentle zoom; rounding matches the image. */
+.product__link {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.product:hover .product__img {
+  transform: scale(1.05);
 }
 
 .product__name {
   font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   /* Two lines are reserved whether the title needs one or two, so the
      description below always starts at the same height. Clamping keeps a
@@ -962,14 +1026,21 @@ h2 {
   white-space: nowrap;
 }
 
-/* The card title is the accessible name for the card's own page. */
+/* The card title is the accessible name for the card's own page. Underline
+   draws in on hover rather than flashing a hard rule. */
 .product__name a {
   color: inherit;
   text-decoration: none;
+  background-image: linear-gradient(var(--ink-accent), var(--ink-accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.25s var(--ease), color 0.18s var(--ease);
 }
 
 .product__name a:hover {
   color: var(--ink-accent);
+  background-size: 100% 1px;
 }
 
 /* Card actions stack: at grid width there isn't room for a full WhatsApp
@@ -987,7 +1058,7 @@ h2 {
   margin-top: 0;
 }
 
-/* Share control — copies the product's absolute URL */
+/* Share control â€” copies the product's absolute URL */
 .share {
   display: inline-flex;
   align-items: center;
@@ -997,11 +1068,13 @@ h2 {
   min-height: 42px;
   padding: 10px 14px;
   background: none;
-  border: 1px solid var(--line);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
   color: var(--ink-body);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
 }
 
 .share:hover {
@@ -1035,8 +1108,8 @@ h2 {
 
 .product-detail {
   display: grid;
-  /* minmax(0, …) matters here: grid tracks otherwise default to an `auto`
-     minimum — the content's intrinsic width. The product photograph is an
+  /* minmax(0, â€¦) matters here: grid tracks otherwise default to an `auto`
+     minimum â€” the content's intrinsic width. The product photograph is an
      800px intrinsic on a ~450px-wide column, which is exactly the overflow
      that produced a horizontal scrollbar on phones. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
@@ -1060,6 +1133,8 @@ h2 {
   position: relative;
   min-height: 0;
   min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
 }
 
 .product-detail__img {
@@ -1069,6 +1144,7 @@ h2 {
   height: 100%;
   object-fit: cover;
   display: block;
+  border-radius: var(--radius);
 }
 
 .product-detail__body {
@@ -1082,9 +1158,9 @@ h2 {
 .product-detail__name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 600;
+  line-height: 1.12;
 }
 
 .product-detail__price {
@@ -1153,7 +1229,7 @@ h2 {
   color: var(--ink-body);
 }
 
-/* The size and any surcharge beside an add-on's name, e.g. "500ml · + Rs 100".
+/* The size and any surcharge beside an add-on's name, e.g. "500ml Â· + Rs 100".
    Quieter than the label so the choice reads first and the detail second. */
 .option__meta {
   font-size: 13px;
@@ -1163,9 +1239,10 @@ h2 {
 /* --- the two boxes --------------------------------------------------- */
 
 .product-detail__box {
-  border: 1px solid var(--line);
+  border: var(--hairline);
+  border-radius: var(--radius);
   background: var(--surface-off-white);
-  padding: 22px 24px 24px;
+  padding: 24px 26px 26px;
   min-width: 0;
 }
 
@@ -1527,7 +1604,7 @@ body.voucher-open {
 }
 
 /* ==========================================================================
-   Mobile — matches the 390px Store Mobile artboard
+   Mobile â€” matches the 390px Store Mobile artboard
    ========================================================================== */
 
 @media (max-width: 820px) {
@@ -1671,7 +1748,7 @@ body.voucher-open {
   }
 
   /* The drawer is fixed and lives inside .header, which is itself a sticky
-     stacking context at z-index 40 — below .announce at 50. Without lifting
+     stacking context at z-index 40 â€” below .announce at 50. Without lifting
      the whole header, the announcement bar paints over the open drawer even
      though .nav asks for z-index 60. Lift the header only while it is open. */
   body.nav-open .header {
@@ -1705,7 +1782,7 @@ body.voucher-open {
     font-size: 17px;
   }
 
-  /* Stacked mobile hero — the illustration returns here */
+  /* Stacked mobile hero â€” the illustration returns here */
   .hero__media {
     display: flex;
     /* Grows to absorb whatever space the copy leaves, so the hero fills
@@ -1834,7 +1911,7 @@ body.voucher-open {
    ==========================================================================
 
    The desktop gutter is 40px a side, which on a 360px screen leaves the
-   two-up grid only ~132px per card — too little for "Buy on WhatsApp" at
+   two-up grid only ~132px per card â€” too little for "Buy on WhatsApp" at
    14px. Tightening the gutter buys 20px a side without touching the grid.
 */
 @media (max-width: 420px) {
@@ -2038,8 +2115,8 @@ body.voucher-open {
   width: 48px;
   height: 48px;
   background: none;
-  border: 1px solid var(--line);
-  border-radius: 0;
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
   box-shadow: none;
   color: var(--ink-body);
 }
@@ -2075,12 +2152,13 @@ body.voucher-open {
   min-height: 42px;
   padding: 10px 14px;
   background: none;
-  border: 1px solid var(--line);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
   color: var(--ink-body);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
 }
 
 .quickview-btn:hover {
@@ -2093,7 +2171,7 @@ body.voucher-open {
   outline-offset: 2px;
 }
 
-/* Horizontal product strips — recently viewed on the home page, and
+/* Horizontal product strips â€” recently viewed on the home page, and
    "You may also like" on the product page. */
 .recent {
   padding-bottom: 32px;
@@ -2128,7 +2206,7 @@ body.voucher-open {
   padding-bottom: 4px;
 }
 
-/* Quick view modal — the same overlay language as the search dialog. */
+/* Quick view modal â€” the same overlay language as the search dialog. */
 .quickview {
   position: fixed;
   inset: 0;
@@ -2292,7 +2370,7 @@ body.quickview-open {
   outline-offset: 1px;
 }
 
-/* Saved page — empty state. */
+/* Saved page â€” empty state. */
 .saved-empty {
   text-align: center;
   padding: 72px 24px 80px;
@@ -2319,7 +2397,7 @@ body.quickview-open {
   min-width: 200px;
 }
 
-/* Sticky buy bar — mobile only, appears once the page's own CTA has
+/* Sticky buy bar â€” mobile only, appears once the page's own CTA has
    scrolled out of view (product.js). */
 .buybar {
   display: none;
@@ -2453,4 +2531,26 @@ body.quickview-open {
 .btn__icon {
   flex: none;
   display: block;
+}
+
+
+/* ==========================================================================
+   Motion preference — honor reduced-motion. All craft above is enhancement;
+   nothing depends on animation to convey state.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:hover,
+  .product:hover .product__img,
+  .collection-card:hover,
+  .collection-card:hover .collection-card__media {
+    transform: none !important;
+  }
 }

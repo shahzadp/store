@@ -22,10 +22,12 @@ function syncMeta(product) {
     .filter(Boolean)
     .join(' — ');
 
+  const url = Store.shareUrl(product);
+
   document.title = `${product.name} — ${Store.formatPrice(product.price_cents)} · Alex Store`;
 
-  // og:* tags are created on demand; the static HTML only ships a generic
-  // description.
+  // og:* / twitter:* tags are created on demand; the static HTML only ships a
+  // generic default.
   const setMeta = (attr, key, content) => {
     let el = document.head.querySelector(`meta[${attr}="${key}"]`);
 
@@ -38,17 +40,76 @@ function syncMeta(product) {
     el.setAttribute('content', content);
   };
 
+  // Keep the canonical link pointing at this product's clean shareable URL,
+  // stripping any tracking/query noise. Created if absent.
+  let canonicalEl = document.head.querySelector('link[rel="canonical"]');
+  if (!canonicalEl) {
+    canonicalEl = document.createElement('link');
+    canonicalEl.setAttribute('rel', 'canonical');
+    document.head.appendChild(canonicalEl);
+  }
+  canonicalEl.setAttribute('href', url);
+
   setMeta('name', 'description', summary);
+  setMeta('name', 'robots', 'index,follow');
+  setMeta('property', 'og:site_name', 'Alex Store');
   setMeta('property', 'og:title', product.name);
   setMeta('property', 'og:description', summary);
   setMeta('property', 'og:type', 'product');
-  setMeta('property', 'og:url', Store.shareUrl(product));
+  setMeta('property', 'og:url', url);
+  setMeta('name', 'twitter:card', 'summary_large_image');
+  setMeta('name', 'twitter:title', product.name);
+  setMeta('name', 'twitter:description', summary);
 
   // Only advertise an image when the catalog actually has one; a placeholder
-  // tint is not a URL and would produce a broken preview.
+  // tint is not a URL and would produce a broken preview. The sitewide default
+  // share image (og-default.png) stays in place otherwise.
   if (product.image_url) {
-    setMeta('property', 'og:image', new URL(product.image_url, window.location.href).href);
+    const image = new URL(product.image_url, window.location.href).href;
+    setMeta('property', 'og:image', image);
+    setMeta('name', 'twitter:image', image);
   }
+
+  syncProductJsonLd(product, url);
+}
+
+/**
+ * schema.org Product + Offer as JSON-LD. Only verifiable catalog fields; no
+ * ratings or reviews invented. `<` is escaped so a stray `</script>` in any
+ * field can never break out of the block. CSP: inline non-executable JSON-LD is
+ * not blocked by this site's strict script-src (verified in Chromium).
+ */
+function syncProductJsonLd(product, url) {
+  const ID = 'product-jsonld';
+  document.getElementById(ID)?.remove();
+
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    url,
+    sku: product.slug,
+    category: product.category || undefined,
+    description: product.description || undefined,
+    image: product.image_url ? new URL(product.image_url, window.location.href).href : undefined,
+    brand: { '@type': 'Brand', name: 'Alex Store' },
+    offers: {
+      '@type': 'Offer',
+      url,
+      price: (Number(product.price_cents) / 100).toFixed(2),
+      priceCurrency: 'PKR',
+      availability: product.in_stock
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+      seller: { '@type': 'Store', name: 'Alex Store' },
+    },
+  };
+
+  const el = document.createElement('script');
+  el.type = 'application/ld+json';
+  el.id = ID;
+  el.textContent = JSON.stringify(data, (k, v) => (v === undefined ? undefined : v)).replace(/</g, '\\u003c');
+  document.head.appendChild(el);
 }
 
 function renderCrumbs(product) {
@@ -63,6 +124,19 @@ function renderCrumbs(product) {
 
 function renderNotFound() {
   renderCrumbs(null);
+  // Unknown slug: don't let it be indexed, drop any product structured data,
+  // reset the canonical to the bare product page, and give it an honest title.
+  document.title = 'Product not found · Alex Store';
+  let metaRobots = document.head.querySelector('meta[name="robots"]');
+  if (!metaRobots) {
+    metaRobots = document.createElement('meta');
+    metaRobots.setAttribute('name', 'robots');
+    document.head.appendChild(metaRobots);
+  }
+  metaRobots.setAttribute('content', 'noindex,follow');
+  document.getElementById('product-jsonld')?.remove();
+  const canonicalEl = document.head.querySelector('link[rel="canonical"]');
+  if (canonicalEl) canonicalEl.setAttribute('href', new URL('./product.html', window.location.href).href);
   view.innerHTML = `
     <div class="product-detail product-detail--missing">
       <h1 class="product-detail__name">We couldn&rsquo;t find that product</h1>

@@ -105,6 +105,12 @@ function resolveApkButton(html, config) {
 
 const layout = readFileSync(join(SRC, '_layout.html'), 'utf8').replace(/\r*\n/g, '\n');
 
+// Canonical base for SEO URLs (canonical links, Open Graph, sitemap). No
+// trailing slash; the home page canonicalises to `${SITE_URL}/`. Matches the
+// GitHub Pages origin in README; override in build.config.json if you move host.
+const SITE_URL = (config.siteUrl || '').replace(/\/+$/, '');
+if (!SITE_URL) throw new Error('build.config.json needs siteUrl for canonical URLs');
+
 const sources = readdirSync(SRC)
   .filter((f) => f.endsWith('.html') && !f.startsWith('_'))
   .sort();
@@ -123,13 +129,22 @@ for (const file of sources) {
   // The page module follows the page name, except the home page.
   const pageScript = meta.page === 'index' ? 'app.js' : `${meta.page}.js`;
 
+  // Canonical address: the home page is the bare site root, every other page
+  // its own filename. `meta.robots` defaults to indexable; a page can set
+  // `robots: noindex` in its front matter.
+  const canonical = SITE_URL + (name === 'index' ? '/' : `/${file}`);
+  const robots = meta.robots || 'index,follow';
+
   const html = layout
     .replace(/\{\{title\}\}/g, meta.title)
     .replace(/\{\{description\}\}/g, meta.description)
     .replace(/\{\{nav\}\}/g, buildNav(meta.page))
     .replace(/\{\{content\}\}/g, body.trimEnd())
     .replace(/\{\{page_script\}\}/g, pageScript)
-    .replace(/\{\{version\}\}/g, config.version);
+    .replace(/\{\{version\}\}/g, config.version)
+    .replace(/\{\{canonical\}\}/g, canonical)
+    .replace(/\{\{robots\}\}/g, robots)
+    .replace(/\{\{site_url\}\}/g, SITE_URL);
 
   const resolved = resolveApkButton(html, config);
 

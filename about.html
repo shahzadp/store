@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About — Alex Store</title>
 <meta name="description" content="How ordering works, what happens if you cancel or send something back, and why you can buy from us with confidence. Order on WhatsApp.">
+<link rel="canonical" href="https://shahzadp.github.io/store/about.html">
+<meta name="robots" content="index,follow">
+<!-- Open Graph + Twitter card. `og:*`/`twitter:*` are overridden per product
+     at runtime by product.js; these are the safe site-wide defaults. The default
+     share image is `https://shahzadp.github.io/store/og-default.png` — provide a 1200x630 raster
+     PNG/JPG at that path (og-default.png); SVG og:images are not rendered by
+     WhatsApp/Facebook/Twitter. -->
+<meta property="og:site_name" content="Alex Store">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About — Alex Store">
+<meta property="og:description" content="How ordering works, what happens if you cancel or send something back, and why you can buy from us with confidence. Order on WhatsApp.">
+<meta property="og:url" content="https://shahzadp.github.io/store/about.html">
+<meta property="og:image" content="https://shahzadp.github.io/store/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About — Alex Store">
+<meta name="twitter:description" content="How ordering works, what happens if you cancel or send something back, and why you can buy from us with confidence. Order on WhatsApp.">
+<meta name="twitter:image" content="https://shahzadp.github.io/store/og-default.png">
 <!-- GitHub Pages cannot send response headers, so the enforceable half of the
      security policy has to travel in the document. Everything is denied by
      default; each origin below is one the page genuinely loads:
@@ -24,9 +41,29 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://mystore.goatcounter.com https://images.pexels.com; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://images.pexels.com" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=69">
+<link rel="stylesheet" href="./styles.css?v=72">
 <script data-goatcounter="https://mystore.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
+<!-- Structured data: who runs the shop. Only verifiable facts. `telephone`
+     matches the footer WhatsApp number; product pages add Product/Offer JSON-LD
+     at runtime (product.js). CSP: inline non-executable JSON-LD is NOT blocked
+     by this page's strict script-src (verified in Chromium); no unsafe-inline
+     needed. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Store",
+  "name": "Alex Store",
+  "url": "https://shahzadp.github.io/store/",
+  "telephone": "+923288304524",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer service",
+    "telephone": "+923288304524",
+    "url": "https://wa.me/923288304524"
+  }
+}
+</script>
 </head>
 <body>
 
@@ -278,13 +315,13 @@
   </div>
 </footer>
 
-<script src="./vendor/sql-wasm.js?v=69"></script>
-<script src="./db.js?v=69"></script>
-<script src="./common.js?v=69"></script>
-<script src="./voucher.js?v=69"></script>
-<script src="./drawer.js?v=69"></script>
-<script src="./sticky.js?v=69"></script>
-<script src="./search.js?v=69"></script>
-<script src="./about.js?v=69"></script>
+<script src="./vendor/sql-wasm.js?v=72"></script>
+<script src="./db.js?v=72"></script>
+<script src="./common.js?v=72"></script>
+<script src="./voucher.js?v=72"></script>
+<script src="./drawer.js?v=72"></script>
+<script src="./sticky.js?v=72"></script>
+<script src="./search.js?v=72"></script>
+<script src="./about.js?v=72"></script>
 </body>
 </html>

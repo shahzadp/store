@@ -1,0 +1,10 @@
+# Alex Store — https://shahzadp.github.io/store/
+# Everything is public; nothing needs hiding from crawlers. Keep the private
+# catalog editor and source templates out of the index, but let crawlers fetch
+# any assets they need to render pages.
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /src/
+
+Sitemap: https://shahzadp.github.io/store/sitemap.xml
