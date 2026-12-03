@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Store â€” design tokens
+   Store Ã¢â‚¬â€ design tokens
    Values replicated from the Store Desktop / Store Mobile design mockups.
    ========================================================================== */
 
@@ -34,7 +34,7 @@
   --tint-4: #E3D6EE;
 
   /* Type */
-  /* System fonts only â€” no webfont is fetched, so there is nothing to swap
+  /* System fonts only Ã¢â‚¬â€ no webfont is fetched, so there is nothing to swap
      in mid-render. Loading Cormorant/Source Sans over the network made the
      first paint render in the fallback stack (Georgia, which reads heavier)
      and then visibly reflow to the webfont. These stacks are identical on
@@ -56,7 +56,7 @@
      7.3:1 on the dark announce bar but only 1.65:1 on the light page
      background, so each context gets its own value. All are >= 4.5:1
      against the surface they sit on. */
-  --wa-green: #25D366;         /* on dark surfaces â€” announce bar, footer */
+  --wa-green: #25D366;         /* on dark surfaces Ã¢â‚¬â€ announce bar, footer */
   --wa-green-on-light: #0F6B36; /* on the light page background */
   --wa-green-on-accent: #5CEB8F; /* on the purple solid buttons, 4.54:1 */
 
@@ -222,7 +222,7 @@ h2 {
   gap: 14px;
 }
 
-/* Breadcrumb only â€” the section heading below carries the page title */
+/* Breadcrumb only Ã¢â‚¬â€ the section heading below carries the page title */
 .page-head--tight {
   padding-bottom: 0;
 }
@@ -257,7 +257,7 @@ h2 {
   max-width: 62ch;
 }
 
-/* Section without its own top padding â€” the page head owns that space */
+/* Section without its own top padding Ã¢â‚¬â€ the page head owns that space */
 .shop--flush {
   padding-top: 48px;
 }
@@ -321,7 +321,7 @@ h2 {
   gap: 28px;
 }
 
-/* Editorial card â€” deliberately not a link, since collections aren't for sale.
+/* Editorial card Ã¢â‚¬â€ deliberately not a link, since collections aren't for sale.
    Not a hard box: whitespace + hairline, rounded media, gentle hover. */
 .collection-card {
   display: flex;
@@ -458,7 +458,7 @@ h2 {
 
 /* Search, as a plain icon sitting in the nav row beside the links on
    desktop. It used to be a bordered "Search / Ctrl K" button in the header,
-   which was heavy and â€” because the header wraps â€” tended to drop onto its
+   which was heavy and Ã¢â‚¬â€ because the header wraps Ã¢â‚¬â€ tended to drop onto its
    own line under the store name. Hidden inside the mobile drawer, where the
    header already carries its own icon next to the hamburger. */
 .nav__search {
@@ -537,7 +537,7 @@ h2 {
   display: none;
 }
 
-/* Semantic opt-in toggle â€” sits between the input and the close button */
+/* Semantic opt-in toggle Ã¢â‚¬â€ sits between the input and the close button */
 .search__semantic {
   flex: none;
   display: inline-flex;
@@ -669,7 +669,7 @@ h2 {
   color: var(--ink-accent);
 }
 
-/* Relevance meter â€” named `__meter`, not `__bar`: `.search__bar` is the
+/* Relevance meter Ã¢â‚¬â€ named `__meter`, not `__bar`: `.search__bar` is the
    dialog's input row, and sharing the name made this rule repaint the input
    row in --line while `.search__bar span` styled its icon and close button. */
 .search__meter {
@@ -782,7 +782,7 @@ h2 {
   color: var(--ink-accent);
 }
 
-/* Drawer close button â€” only meaningful on mobile */
+/* Drawer close button Ã¢â‚¬â€ only meaningful on mobile */
 .nav__close {
   display: none;
 }
@@ -803,6 +803,7 @@ h2 {
    ========================================================================== */
 
 .hero {
+  position: relative;
   display: flex;
   gap: 64px;
   align-items: center;
@@ -843,7 +844,7 @@ h2 {
   flex-wrap: wrap;
 }
 
-/* Hidden on desktop â€” the illustration suits the stacked mobile hero, where
+/* Hidden on desktop Ã¢â‚¬â€ the illustration suits the stacked mobile hero, where
    it sits under the copy at full width. Shown again below the breakpoint. */
 .hero__media {
   display: none;
@@ -934,7 +935,7 @@ h2 {
 /* Uniform cards.
 
    Grid items stretch to the tallest in their row by default, so the <li>
-   boxes were already equal height â€” but `.product` did not fill them, so
+   boxes were already equal height Ã¢â‚¬â€ but `.product` did not fill them, so
    everything below the description sat wherever the text happened to end.
    One product with an extra description line pushed its price and buttons
    down and left the row looking broken.
@@ -1058,7 +1059,7 @@ h2 {
   margin-top: 0;
 }
 
-/* Share control â€” copies the product's absolute URL */
+/* Share control Ã¢â‚¬â€ copies the product's absolute URL */
 .share {
   display: inline-flex;
   align-items: center;
@@ -1108,8 +1109,8 @@ h2 {
 
 .product-detail {
   display: grid;
-  /* minmax(0, â€¦) matters here: grid tracks otherwise default to an `auto`
-     minimum â€” the content's intrinsic width. The product photograph is an
+  /* minmax(0, Ã¢â‚¬Â¦) matters here: grid tracks otherwise default to an `auto`
+     minimum Ã¢â‚¬â€ the content's intrinsic width. The product photograph is an
      800px intrinsic on a ~450px-wide column, which is exactly the overflow
      that produced a horizontal scrollbar on phones. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
@@ -1229,7 +1230,7 @@ h2 {
   color: var(--ink-body);
 }
 
-/* The size and any surcharge beside an add-on's name, e.g. "500ml Â· + Rs 100".
+/* The size and any surcharge beside an add-on's name, e.g. "500ml Ã‚Â· + Rs 100".
    Quieter than the label so the choice reads first and the detail second. */
 .option__meta {
   font-size: 13px;
@@ -1604,7 +1605,7 @@ body.voucher-open {
 }
 
 /* ==========================================================================
-   Mobile â€” matches the 390px Store Mobile artboard
+   Mobile Ã¢â‚¬â€ matches the 390px Store Mobile artboard
    ========================================================================== */
 
 @media (max-width: 820px) {
@@ -1748,7 +1749,7 @@ body.voucher-open {
   }
 
   /* The drawer is fixed and lives inside .header, which is itself a sticky
-     stacking context at z-index 40 â€” below .announce at 50. Without lifting
+     stacking context at z-index 40 Ã¢â‚¬â€ below .announce at 50. Without lifting
      the whole header, the announcement bar paints over the open drawer even
      though .nav asks for z-index 60. Lift the header only while it is open. */
   body.nav-open .header {
@@ -1782,7 +1783,7 @@ body.voucher-open {
     font-size: 17px;
   }
 
-  /* Stacked mobile hero â€” the illustration returns here */
+  /* Stacked mobile hero Ã¢â‚¬â€ the illustration returns here */
   .hero__media {
     display: flex;
     /* Grows to absorb whatever space the copy leaves, so the hero fills
@@ -1911,7 +1912,7 @@ body.voucher-open {
    ==========================================================================
 
    The desktop gutter is 40px a side, which on a 360px screen leaves the
-   two-up grid only ~132px per card â€” too little for "Buy on WhatsApp" at
+   two-up grid only ~132px per card Ã¢â‚¬â€ too little for "Buy on WhatsApp" at
    14px. Tightening the gutter buys 20px a side without touching the grid.
 */
 @media (max-width: 420px) {
@@ -2171,7 +2172,7 @@ body.voucher-open {
   outline-offset: 2px;
 }
 
-/* Horizontal product strips â€” recently viewed on the home page, and
+/* Horizontal product strips Ã¢â‚¬â€ recently viewed on the home page, and
    "You may also like" on the product page. */
 .recent {
   padding-bottom: 32px;
@@ -2206,7 +2207,7 @@ body.voucher-open {
   padding-bottom: 4px;
 }
 
-/* Quick view modal â€” the same overlay language as the search dialog. */
+/* Quick view modal Ã¢â‚¬â€ the same overlay language as the search dialog. */
 .quickview {
   position: fixed;
   inset: 0;
@@ -2370,7 +2371,7 @@ body.quickview-open {
   outline-offset: 1px;
 }
 
-/* Saved page â€” empty state. */
+/* Saved page Ã¢â‚¬â€ empty state. */
 .saved-empty {
   text-align: center;
   padding: 72px 24px 80px;
@@ -2397,7 +2398,7 @@ body.quickview-open {
   min-width: 200px;
 }
 
-/* Sticky buy bar â€” mobile only, appears once the page's own CTA has
+/* Sticky buy bar Ã¢â‚¬â€ mobile only, appears once the page's own CTA has
    scrolled out of view (product.js). */
 .buybar {
   display: none;
@@ -2535,7 +2536,7 @@ body.quickview-open {
 
 
 /* ==========================================================================
-   Motion preference — honor reduced-motion. All craft above is enhancement;
+   Motion preference â€” honor reduced-motion. All craft above is enhancement;
    nothing depends on animation to convey state.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
@@ -2552,5 +2553,42 @@ body.quickview-open {
   .collection-card:hover,
   .collection-card:hover .collection-card__media {
     transform: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Desktop hero — illustration behind the copy at low opacity.
+   On small screens the hero stays stacked with the image beneath (see the
+   max-width:820px block); this only layers it for wider viewports so the
+   copy keeps a solid --bg underneath and stays readable.
+   ========================================================================== */
+@media (min-width: 821px) {
+  .hero {
+    overflow: hidden;
+  }
+  .hero__copy {
+    position: relative;
+    z-index: 1;
+  }
+  .hero__media {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    flex: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    background: transparent;
+    /* Low opacity for aesthetic; text sits above on solid --bg. */
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .hero__media .hero__img {
+    object-position: right center;
   }
 }

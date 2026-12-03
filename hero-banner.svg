@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" role="img" aria-labelledby="title desc">
+<title id="title">One place for everything</title>
+<desc id="desc">A clean isometric violet shipping box holding a phone, shirt, book and grocery jar, representing a store for many product categories.</desc>
+<defs>
+  <linearGradient id="boxFront" x1="0" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#C9B3FF"/>
+    <stop offset="1" stop-color="#9B73F0"/>
+  </linearGradient>
+  <linearGradient id="boxSide" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8A5BE8"/>
+    <stop offset="1" stop-color="#6335C5"/>
+  </linearGradient>
+  <linearGradient id="flap" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F0EAFF"/>
+    <stop offset="1" stop-color="#C9B7F8"/>
+  </linearGradient>
+  <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5C35B8"/>
+    <stop offset="1" stop-color="#2F1B69"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="13"/>
+    <feOffset dy="14"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+
+<!-- Grounding shadow and quiet framing geometry -->
+<ellipse cx="970" cy="520" rx="310" ry="34" fill="#7546D4" opacity=".13"/>
+<path d="M665 488 H1295" stroke="#D8CCF4" stroke-width="2" stroke-linecap="round"/>
+<path d="M690 500 H790 M1180 500 H1270" stroke="#BDA6EE" stroke-width="2" stroke-linecap="round"/>
+
+<!-- Open carton, with flaps clearly belonging to the same box -->
+<g filter="url(#shadow)">
+  <!-- Rear flap -->
+  <path d="M815 238 L1015 118 L1240 206 L1034 320 Z" fill="url(#flap)" stroke="#8058D7" stroke-width="3"/>
+  <path d="M1015 118 L1240 206 L1190 220 L1001 145 Z" fill="#B59AEF" opacity=".55"/>
+  <!-- Left flap -->
+  <path d="M815 238 L1015 118 L980 284 L780 386 Z" fill="#B89FF0" stroke="#8058D7" stroke-width="3"/>
+  <!-- Right flap -->
+  <path d="M1034 320 L1240 206 L1280 380 L1080 490 Z" fill="#A487E8" stroke="#7047CB" stroke-width="3"/>
+  <!-- Interior -->
+  <path d="M815 238 L1034 320 L1280 380 L1060 492 L780 386 Z" fill="#4F2A9F"/>
+  <path d="M815 238 L1034 320 L1060 492 L780 386 Z" fill="#6942B9" opacity=".7"/>
+
+  <!-- Products, arranged as a tidy assortment inside the same parcel -->
+  <!-- Smartphone -->
+  <g transform="translate(875 195) rotate(-8)">
+    <rect x="-39" y="-76" width="78" height="145" rx="13" fill="#28164F" stroke="#F5F0FF" stroke-width="4"/>
+    <rect x="-31" y="-63" width="62" height="116" rx="7" fill="url(#phone)"/>
+    <path d="M-16 -43 H16" stroke="#D8C9FF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="0" cy="40" r="5" fill="#D8C9FF"/>
+    <path d="M-17 -4 L0 -21 L17 -4 L0 13 Z" fill="#BCA5FF" opacity=".85"/>
+  </g>
+
+  <!-- Folded shirt -->
+  <g transform="translate(1012 210) rotate(5)">
+    <path d="M-61 -28 L-27 -49 L-8 -36 L8 -36 L27 -49 L61 -28 L43 3 L28 -5 L28 54 L-28 54 L-28 -5 L-43 3 Z"
+          fill="#F0EAFF" stroke="#7650CC" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-8 -36 Q0 -20 8 -36" fill="none" stroke="#B59AEF" stroke-width="3"/>
+    <path d="M-28 30 H28" stroke="#C8B6F0" stroke-width="3"/>
+  </g>
+
+  <!-- Book -->
+  <g transform="translate(1144 264) rotate(12)">
+    <path d="M-48 -53 Q-10 -63 0 -45 V48 Q-19 32 -48 43 Z" fill="#FFFFFF" stroke="#7047CB" stroke-width="3"/>
+    <path d="M0 -45 Q18 -62 48 -53 V43 Q18 32 0 48 Z" fill="#D7C8F7" stroke="#7047CB" stroke-width="3"/>
+    <path d="M-34 -30 Q-17 -34 -8 -27 M-34 -13 Q-17 -17 -8 -10 M12 -27 Q27 -34 38 -29 M12 -10 Q27 -17 38 -12"
+          fill="none" stroke="#9B7BD9" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0 -45 V48" stroke="#7047CB" stroke-width="3"/>
+  </g>
+
+  <!-- Grocery jar -->
+  <g transform="translate(980 324) rotate(-4)">
+    <rect x="-34" y="-50" width="68" height="105" rx="15" fill="#E7DEFF" stroke="#7047CB" stroke-width="3"/>
+    <rect x="-29" y="-60" width="58" height="15" rx="5" fill="#744BCB"/>
+    <path d="M-24 -7 H24 V32 H-24 Z" fill="#B9A0F3"/>
+    <path d="M-12 12 Q0 -5 12 12 Q0 28 -12 12" fill="#744BCB" opacity=".8"/>
+  </g>
+
+  <!-- Front and right walls -->
+  <path d="M780 386 L1060 492 L1060 550 L780 443 Z" fill="url(#boxFront)" stroke="#7047CB" stroke-width="3"/>
+  <path d="M1060 492 L1280 380 L1280 438 L1060 550 Z" fill="url(#boxSide)" stroke="#542DAF" stroke-width="3"/>
+  <!-- Front label -->
+  <path d="M862 421 L1000 474 L1000 516 L862 464 Z" fill="#F4F0FF" opacity=".96"/>
+  <path d="M882 440 L908 450 M882 452 L943 475" stroke="#8B65D7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M960 478 L980 486" stroke="#8B65D7" stroke-width="5" stroke-linecap="round"/>
+  <!-- Side label: simple universal parcel mark -->
+  <path d="M1120 467 L1207 423" stroke="#E9E0FF" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <path d="M1120 484 L1174 457" stroke="#E9E0FF" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+</g>
+
+<!-- Subtle accent: a single route line leads the eye into the parcel -->
+<path d="M590 420 C660 420 690 390 742 390" fill="none" stroke="#B69BEF" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 12"/>
+<circle cx="590" cy="420" r="6" fill="#8D63DE"/>
+<circle cx="742" cy="390" r="6" fill="#8D63DE"/>
+</svg>
