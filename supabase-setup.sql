@@ -71,7 +71,13 @@ create policy "Admin can add to the history"
   to authenticated
   with check (true);
 
-grant select, insert on public.catalog_history to authenticated;
+drop policy if exists "Admin can delete the history" on public.catalog_history;
+create policy "Admin can delete the history"
+  on public.catalog_history for delete
+  to authenticated
+  using (true);
+
+grant select, insert, delete on public.catalog_history to authenticated;
 grant usage, select on sequence public.catalog_history_id_seq to authenticated;
 
 -- ── 3. Product images ──────────────────────────────────────────────────────

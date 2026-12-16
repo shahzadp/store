@@ -451,6 +451,42 @@ summary {
 
 .btn-block { width: 100%; }
 
+.btn-icon {
+  flex: none;
+  min-width: 44px;
+  padding: 8px 10px;
+  font-size: 16px;
+}
+
+/* Groups of optional fields inside a form, collapsed until needed. */
+.more {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  font-weight: 600;
+  color: var(--ink-accent);
+  list-style: none;
+}
+
+.more > summary::-webkit-details-marker { display: none; }
+
+.more > summary::after {
+  content: '+';
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.more[open] > summary::after { content: '−'; }
+.more[open] { padding-bottom: 6px; }
+
 .auth-note {
   margin: 14px 0 0;
   min-height: 1.2em;

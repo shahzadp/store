@@ -894,6 +894,36 @@ function withRefundPolicy(text) {
     return db !== null;
   }
 
+  /**
+   * Moves an item one place up (-1) or down (1), then renumbers every
+   * sort_order (10, 20, 30...) so the stored order is the visible order.
+   * Before this, new items all landed on 0 and ties were broken by id,
+   * so the sort field only pretended to sort. Returns false at the ends.
+   */
+  function moveProduct(id, direction) {
+    const rows = all('SELECT id, sort_order FROM products ORDER BY sort_order ASC, id ASC');
+    const index = rows.findIndex((row) => row.id === id);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= rows.length) return false;
+    const [moved] = rows.splice(index, 1);
+    rows.splice(target, 0, moved);
+    rows.forEach((row, i) => run('UPDATE products SET sort_order = ? WHERE id = ?', [(i + 1) * 10, row.id]));
+    saveDraft();
+    return true;
+  }
+
+  function moveCollection(id, direction) {
+    const rows = all('SELECT id, sort_order FROM collections ORDER BY sort_order ASC, id ASC');
+    const index = rows.findIndex((row) => row.id === id);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= rows.length) return false;
+    const [moved] = rows.splice(index, 1);
+    rows.splice(target, 0, moved);
+    rows.forEach((row, i) => run('UPDATE collections SET sort_order = ? WHERE id = ?', [(i + 1) * 10, row.id]));
+    saveDraft();
+    return true;
+  }
+
   return {
     init,
     isReady,
@@ -908,9 +938,11 @@ function withRefundPolicy(text) {
     createProduct,
     updateProduct,
     deleteProduct,
+    moveProduct,
     createCollection,
     updateCollection,
     deleteCollection,
+    moveCollection,
     getVectors,
     indexIsComplete,
     replaceVectors,

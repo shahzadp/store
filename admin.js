@@ -21,6 +21,11 @@ const $ = (sel) => document.querySelector(sel);
 let editingTint = '';
 let editingCollectionTint = '';
 
+/** Sort value that puts a new item at the end of the list. */
+function nextSort(items) {
+  return items.length ? Number(items[items.length - 1].sort_order) + 10 : 0;
+}
+
 function escapeHtml(value) {
 
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -149,6 +154,10 @@ function renderList(products) {
 
           <div class="row__actions">
 
+            <button class="btn btn-ghost btn-icon" type="button" data-move="-1" data-id="${p.id}" aria-label="Move up">↑</button>
+
+            <button class="btn btn-ghost btn-icon" type="button" data-move="1" data-id="${p.id}" aria-label="Move down">↓</button>
+
             <button class="btn btn-ghost" type="button" data-edit="${p.id}">Edit</button>
 
             <button class="btn btn-danger" type="button" data-delete="${p.id}">Delete</button>
@@ -208,6 +217,8 @@ function resetForm() {
   $('#f-id').value = '';
 
   $('#f-stock').checked = true;
+
+  $('#f-sort').value = nextSort(Catalog.listProducts());
 
   $('#form-title').textContent = 'Add a product';
 
@@ -341,6 +352,10 @@ function renderCollections() {
 
           <div class="row__actions">
 
+            <button class="btn btn-ghost btn-icon" type="button" data-cmove="-1" data-id="${c.id}" aria-label="Move up">↑</button>
+
+            <button class="btn btn-ghost btn-icon" type="button" data-cmove="1" data-id="${c.id}" aria-label="Move down">↓</button>
+
             <button class="btn btn-ghost" type="button" data-cedit="${c.id}">Edit</button>
 
             <button class="btn btn-danger" type="button" data-cdelete="${c.id}">Delete</button>
@@ -362,6 +377,8 @@ function resetCollectionForm() {
   $('#collection-form').reset();
 
   $('#c-id').value = '';
+
+  $('#c-sort').value = nextSort(Catalog.listCollections());
 
   $('#c-title').textContent = 'Add a collection';
 
@@ -437,6 +454,16 @@ $('#c-cancel').addEventListener('click', resetCollectionForm);
 
 $('#collection-list').addEventListener('click', (event) => {
 
+  const moveBtn = event.target.closest('[data-cmove]');
+
+  if (moveBtn) {
+
+    if (Catalog.moveCollection(Number(moveBtn.dataset.id), Number(moveBtn.dataset.cmove))) renderCollections();
+
+    return;
+
+  }
+
   const editId = event.target.dataset.cedit;
 
   const deleteId = event.target.dataset.cdelete;
@@ -508,6 +535,16 @@ $('#collection-list').addEventListener('click', (event) => {
 
 
 $('#product-list').addEventListener('click', (event) => {
+
+  const moveBtn = event.target.closest('[data-move]');
+
+  if (moveBtn) {
+
+    if (Catalog.moveProduct(Number(moveBtn.dataset.id), Number(moveBtn.dataset.move))) refresh();
+
+    return;
+
+  }
 
   const editId = event.target.dataset.edit;
 
@@ -890,7 +927,13 @@ const Cloud = (() => {
     return `${base()}/storage/v1/object/public/product-images/${path}`;
   }
 
-  return { ready, load, save, clear, valid, signIn, publish, history, restore, uploadImage, get session() { return session; } };
+  async function remove(id) {
+    const s = await valid();
+    if (!s) throw new Error('Please sign in first.');
+    await request(`/rest/v1/catalog_history?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', token: s.access_token });
+  }
+
+  return { ready, load, save, clear, valid, signIn, publish, history, restore, remove, uploadImage, get session() { return session; } };
 })();
 
 function renderCloud() {
@@ -917,6 +960,7 @@ async function loadHistory() {
           </div>
           <div class="row__actions">
             <button class="btn btn-ghost" type="button" data-restore="${escapeHtml(row.id)}">Restore</button>
+            <button class="btn btn-danger btn-icon" type="button" data-remove="${escapeHtml(row.id)}" aria-label="Remove this version from history">×</button>
           </div>
         </div>`).join('')
       : '<p class="muted">Nothing published from the cloud yet.</p>';
@@ -926,6 +970,20 @@ async function loadHistory() {
 }
 
 $('#cloud-history').addEventListener('click', async (event) => {
+  const removeBtn = event.target.closest('[data-remove]');
+  if (removeBtn) {
+    if (!confirm('Remove this version from the history? It cannot be restored afterwards.')) return;
+    removeBtn.disabled = true;
+    try {
+      await Cloud.remove(removeBtn.dataset.remove);
+      status('Removed an old publish from the history', 'ok');
+      loadHistory();
+    } catch (err) {
+      status(`Remove failed: ${err.message}`, 'err');
+      removeBtn.disabled = false;
+    }
+    return;
+  }
   const button = event.target.closest('[data-restore]');
   if (!button) return;
   if (!confirm('Restore this published version to the live catalog?')) return;
