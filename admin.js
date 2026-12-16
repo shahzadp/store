@@ -794,6 +794,197 @@ $('#refresh').addEventListener('click', () => {
 });
 
 
+/* ------------------------------------------------------- cloud publishing */
+/* Keeps the published catalog in Supabase (see supabase-setup.sql) so a
+   publish from this panel goes live without a redeploy. The download buttons
+   above stay as the offline and git backup path. */
+
+const Cloud = (() => {
+  const SESSION_KEY = 'alexstore.adminSession.v1';
+  let session = null;
+
+  const base = () => (typeof SUPABASE_URL === 'string' ? SUPABASE_URL.replace(/\/+$/, '') : '');
+  const key = () => (typeof SUPABASE_KEY === 'string' ? SUPABASE_KEY : '');
+  const ready = () => /^https:\/\//.test(base()) && key().length > 20;
+
+  async function request(path, { method = 'GET', body, token, headers = {} } = {}) {
+    const res = await fetch(base() + path, {
+      method,
+      headers: {
+        apikey: key(),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...headers
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const text = await res.text();
+    let data = null;
+    if (text) { try { data = JSON.parse(text); } catch { data = text; } }
+    if (!res.ok) {
+      const message = (data && (data.msg || data.message || data.error_description || data.error)) || `Request failed (${res.status})`;
+      const err = new Error(message);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function load() {
+    try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { session = null; }
+  }
+  function save(s) { session = s; localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+  function clear() { session = null; localStorage.removeItem(SESSION_KEY); }
+
+  /** The stored session, refreshed if it has expired. */
+  async function valid() {
+    if (!session) return null;
+    if (Date.now() < (session.expires_at || 0)) return session;
+    try {
+      const data = await request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: session.refresh_token } });
+      save({ ...session, access_token: data.access_token, refresh_token: data.refresh_token || session.refresh_token, expires_at: Date.now() + ((data.expires_in || 3600) - 120) * 1000 });
+      return session;
+    } catch (err) { clear(); return null; }
+  }
+
+  async function signIn(email, password) {
+    const data = await request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+    save({ access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + ((data.expires_in || 3600) - 120) * 1000, email: (data.user && data.user.email) || email });
+    return session;
+  }
+
+  const upsert = (token, rows) =>
+    request('/rest/v1/catalog_files', { method: 'POST', token, headers: { Prefer: 'resolution=merge-duplicates' }, body: rows });
+
+  /** Publishes both catalog files, then records the version (best effort). */
+  async function publish(sqlText, jsonText) {
+    const s = await valid();
+    if (!s) throw new Error('Please sign in first.');
+    const now = new Date().toISOString();
+    const rows = [{ name: 'catalog.sql', content: sqlText, updated_at: now }];
+    if (jsonText) rows.push({ name: 'catalog.json', content: jsonText, updated_at: now });
+    await upsert(s.access_token, rows);
+    // A failed history insert must never undo a good publish.
+    await request('/rest/v1/catalog_history', { method: 'POST', token: s.access_token, body: [{ catalog_sql: sqlText, catalog_json: jsonText || null }] }).catch(() => {});
+    return now;
+  }
+
+  async function history() {
+    const s = await valid();
+    if (!s) throw new Error('Please sign in first.');
+    return request('/rest/v1/catalog_history?select=id,published_at&order=published_at.desc&limit=10', { token: s.access_token });
+  }
+
+  async function restore(id) {
+    const s = await valid();
+    if (!s) throw new Error('Please sign in first.');
+    const rows = await request(`/rest/v1/catalog_history?select=catalog_sql,catalog_json&id=eq.${encodeURIComponent(id)}`, { token: s.access_token });
+    if (!rows || !rows.length) throw new Error('That version no longer exists.');
+    const row = rows[0];
+    const now = new Date().toISOString();
+    const out = [{ name: 'catalog.sql', content: row.catalog_sql, updated_at: now }];
+    if (row.catalog_json) out.push({ name: 'catalog.json', content: row.catalog_json, updated_at: now });
+    await upsert(s.access_token, out);
+    return now;
+  }
+
+  return { ready, load, save, clear, valid, signIn, publish, history, restore, get session() { return session; } };
+})();
+
+function renderCloud() {
+  $('#cloud-signed-in').hidden = !Cloud.session;
+  $('#cloud-signed-out').hidden = !!Cloud.session;
+  $('#cloud-who').textContent = Cloud.session ? Cloud.session.email : '';
+  if (Cloud.session) loadHistory();
+}
+
+async function loadHistory() {
+  const box = $('#cloud-history');
+  box.innerHTML = '<p class="muted">Loading…</p>';
+  try {
+    const rows = await Cloud.history();
+    box.innerHTML = rows.length
+      ? rows.map((row) => `
+        <div class="row">
+          <div class="row__main">
+            <div class="row__name">${escapeHtml(new Date(row.published_at).toLocaleString())}</div>
+          </div>
+          <div class="row__actions">
+            <button class="btn btn-ghost" type="button" data-restore="${escapeHtml(row.id)}">Restore</button>
+          </div>
+        </div>`).join('')
+      : '<p class="muted">Nothing published from the cloud yet.</p>';
+  } catch (err) {
+    box.innerHTML = `<p class="muted">${escapeHtml(err.message)}</p>`;
+  }
+}
+
+$('#cloud-history').addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-restore]');
+  if (!button) return;
+  if (!confirm('Restore this published version to the live catalog?')) return;
+  button.disabled = true;
+  try {
+    await Cloud.restore(button.dataset.restore);
+    status('Restored an earlier catalog to the live site', 'ok');
+    loadHistory();
+  } catch (err) {
+    status(`Restore failed: ${err.message}`, 'err');
+    button.disabled = false;
+  }
+});
+
+$('#cloud-signin').addEventListener('click', async () => {
+  const email = $('#cloud-email').value.trim();
+  const password = $('#cloud-password').value;
+  if (!email || !password) { status('Type your email and password', 'err'); return; }
+  const button = $('#cloud-signin');
+  button.disabled = true;
+  try {
+    await Cloud.signIn(email, password);
+    $('#cloud-password').value = '';
+    renderCloud();
+    status('Signed in', 'ok');
+  } catch (err) {
+    status(`Sign in failed: ${err.message}`, 'err');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('#cloud-signout').addEventListener('click', () => {
+  Cloud.clear();
+  renderCloud();
+  status('Signed out');
+});
+
+$('#cloud-publish').addEventListener('click', async () => {
+  const button = $('#cloud-publish');
+  button.disabled = true;
+  status('Publishing…');
+  try {
+    const at = await Cloud.publish(Catalog.toSql(), Catalog.toJson());
+    status(`Published at ${new Date(at).toLocaleTimeString()} - visitors see it now; your local edits stay here until discarded`, 'ok');
+    loadHistory();
+  } catch (err) {
+    status(`Publish failed: ${err.message}`, 'err');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+Cloud.load();
+renderCloud();
+if (!Cloud.ready()) {
+  $('#cloud-status').textContent = 'Cloud publishing is not configured yet (see supabase-config.js).';
+}
+
+// The admin is installable (admin-manifest.json). Scope /admin keeps the
+// worker away from the storefront; it only makes the panel itself work offline.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./admin-sw.js', { scope: './admin' }).catch(() => {});
+}
+
 /* ------------------------------------------------------------------- boot */
 
 

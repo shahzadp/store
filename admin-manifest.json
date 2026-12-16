@@ -1,0 +1,17 @@
+{
+  "name": "Store Admin",
+  "short_name": "Admin",
+  "description": "Catalog editor for the store - edit products, collections and store details, then publish.",
+  "id": "./admin.html",
+  "start_url": "./admin.html",
+  "scope": "./admin",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEE8F4",
+  "theme_color": "#6B4B8F",
+  "icons": [
+    { "src": "./icons/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

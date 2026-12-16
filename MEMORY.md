@@ -147,6 +147,8 @@ The product page and the app cannot drift apart, because they read the constant.
 
 ---
 
+**Cloud catalog publishing (2026-12-17).** The published catalog also lives in Supabase (`catalog_files`, one row per file), so the admin panel can publish without a redeploy. `db.js` prefers it and falls back to the repo's `catalog.sql` when Supabase is unconfigured, unreachable, or the stored text is not a catalog - a half-publish can never take the store down. The admin signs in with a Supabase user (email/password), upserts both files, and appends a row to `catalog_history`; a failed history insert never undoes a publish, and the panel can restore an earlier version. The publishable key sits in `supabase-config.js` - RLS in `supabase-setup.sql` is what protects writes, and the secret key must never ship. The admin is now an installable PWA (`admin-manifest.json`, `admin-sw.js` scoped to `/admin` so it cannot touch the storefront, icons in `icons/`). CSP gained `https://*.supabase.co` in `connect-src` on both the storefront layout and the admin. The Android app still reads the site's `catalog.json`.
+
 **Shopify-style storefront pass (2026-11-18).** Everything client-side; no
 backend was added and nothing left the browser except the prefilled WhatsApp
 message, which was already the only thing that did.
@@ -279,6 +281,7 @@ review — it silently strips every placeholder tint to the page background.
 ```bash
 # admin.html: edit → Build search index → Download catalog.sql
 #              → Download catalog.json
+#              (or: sign in → Publish catalog - live in seconds, no redeploy)
 # replace both in the repo
 # any .js/.css change? bump version in build.config.json, then:
 node build.mjs
@@ -337,8 +340,9 @@ WhatsApp link resolves, Lighthouse a11y 1.0.
 
 **Housekeeping**
 
-- [ ] `admin.html` is unauthenticated. Harmless today — edits stay in the
+- [ ] `admin.html` is unauthenticated for *editing*. Harmless today — edits stay in the
       editor's browser — but worth knowing it is publicly reachable.
+      Publishing to the live catalog requires a Supabase sign-in.
 - [ ] GoatCounter is live on all six public pages; `admin.html` is excluded.
 - [ ] No CI. `node build.mjs --check` would fail a stale commit if wired into a
       GitHub Actions workflow, which Pages does not need but does not forbid.

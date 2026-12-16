@@ -67,11 +67,32 @@ const Catalog = (() => {
    * the published file. The draft is only a fallback if catalog.sql is
    * unreachable.
    */
+  /**
+   * The catalog published from the admin panel, when Supabase is configured
+   * and answers. This is what makes a publish live without a redeploy; the
+   * repo copy of catalog.sql stays as the fallback.
+   */
+  async function fetchPublishedCatalog() {
+    if (typeof SUPABASE_URL !== 'string' || !/^https:\/\/.+/.test(SUPABASE_URL)) return null;
+    if (typeof SUPABASE_KEY !== 'string' || SUPABASE_KEY.length < 20) return null;
+    const base = SUPABASE_URL.replace(/\/+$/, '');
+    const res = await fetch(base + '/rest/v1/catalog_files?select=content&name=eq.catalog.sql', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+      cache: 'no-cache'
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const content = rows.length ? rows[0].content : '';
+    // A half-published catalog must not take the site down: the local copy wins.
+    return content.includes('CREATE TABLE IF NOT EXISTS products') ? content : null;
+  }
   async function loadCatalogSource() {
     const draft = localStorage.getItem(DRAFT_KEY);
     if (draft) return draft;
 
     try {
+      const cloud = await fetchPublishedCatalog().catch(() => null);
+      if (cloud) return cloud;
       const res = await fetch(CATALOG_URL, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();

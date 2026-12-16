@@ -10,9 +10,12 @@
      differences: no analytics origins, and `img-src https:` because the editor
      previews whatever image URL the owner types. Inline style stays allowed
      for the tint swatches admin.js builds. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="./admin.css?v=64">
+<link rel="manifest" href="./admin-manifest.json">
+<meta name="theme-color" content="#6B4B8F">
+<link rel="apple-touch-icon" href="./icons/admin-192.png">
+<link rel="stylesheet" href="./admin.css?v=75">
 </head>
 <body>
 
@@ -24,6 +27,41 @@
 </header>
 
 <main class="wrap">
+
+  <section class="card" id="cloud-card">
+    <h2>Publish to the live site</h2>
+    <p class="muted">
+      Sign in once and publish straight to the live catalog - no downloads, no redeploy.
+      The buttons below still work as an offline backup.
+      <span id="cloud-status" class="status" role="status" aria-live="polite"></span>
+    </p>
+    <div id="cloud-signed-out">
+      <div class="grid">
+        <div class="field">
+          <label for="cloud-email">Email</label>
+          <input id="cloud-email" type="email" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="cloud-password">Password</label>
+          <input id="cloud-password" type="password" autocomplete="current-password">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-solid" type="button" id="cloud-signin">Sign in</button>
+      </div>
+    </div>
+    <div id="cloud-signed-in" hidden>
+      <p class="muted">Signed in as <strong id="cloud-who"></strong></p>
+      <div class="publish-actions">
+        <button class="btn btn-solid" type="button" id="cloud-publish">Publish catalog</button>
+        <button class="btn btn-ghost" type="button" id="cloud-signout">Sign out</button>
+      </div>
+      <details>
+        <summary>Previous publishes</summary>
+        <div id="cloud-history" class="list"><p class="muted">Loading…</p></div>
+      </details>
+    </div>
+  </section>
 
   <section class="card" id="publish-card">
     <h2>Publish changes</h2>
@@ -280,10 +318,11 @@
 
 </main>
 
-<script src="./vendor/sql-wasm.js?v=64"></script>
-<script src="./db.js?v=64"></script>
-<script src="./common.js?v=64"></script>
-<script src="./search.js?v=64"></script>
-<script src="./admin.js?v=64"></script>
+<script src="./vendor/sql-wasm.js?v=75"></script>
+<script src="./supabase-config.js?v=75"></script>
+<script src="./db.js?v=75"></script>
+<script src="./common.js?v=75"></script>
+<script src="./search.js?v=75"></script>
+<script src="./admin.js?v=75"></script>
 </body>
 </html>
