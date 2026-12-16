@@ -596,8 +596,7 @@ $('#product-list').addEventListener('click', (event) => {
 
 
 $('#save-settings').addEventListener('click', () => {
-  Catalog.setSetting('store_name', $('#s-name').value.trim() || 'Alex Store');
-  Catalog.setSetting('whatsapp', $('#s-wa').value.replace(/[^0-9]/g, ''));
+  // store_name and whatsapp are fixed for this store and no longer edited here.
   // A blank delivery charge means "show no delivery pricing", stored as 0 so
   // the readers never have to treat an empty string as a number.
   Catalog.setSetting('delivery_percent', String(Number($('#s-delivery').value) || 0));
@@ -892,10 +891,14 @@ const Cloud = (() => {
 })();
 
 function renderCloud() {
-  $('#cloud-signed-in').hidden = !Cloud.session;
-  $('#cloud-signed-out').hidden = !!Cloud.session;
-  $('#cloud-who').textContent = Cloud.session ? Cloud.session.email : '';
-  if (Cloud.session) loadHistory();
+  const signedIn = Boolean(Cloud.session);
+  // The editor only exists after sign-in: the sign-in card is the whole page
+  // until there is a session.
+  $('#editor').hidden = !signedIn;
+  $('#cloud-card').hidden = signedIn;
+  $('#cloud-who').textContent = signedIn ? Cloud.session.email : '';
+  if (signedIn) loadHistory();
+  else $('#cloud-history').innerHTML = '<p class="muted">Loading…</p>';
 }
 
 async function loadHistory() {
@@ -977,6 +980,7 @@ Cloud.load();
 renderCloud();
 if (!Cloud.ready()) {
   $('#cloud-status').textContent = 'Cloud publishing is not configured yet (see supabase-config.js).';
+  $('#cloud-signin').disabled = true;
 }
 
 // The admin is installable (admin-manifest.json). Scope /admin keeps the
@@ -996,8 +1000,6 @@ if ('serviceWorker' in navigator) {
   try {
 
     await Catalog.init();
-    $('#s-name').value = Catalog.getSetting('store_name') || 'Alex Store';
-    $('#s-wa').value = Catalog.getSetting('whatsapp') || '';
     $('#s-delivery').value = Catalog.getSetting('delivery_percent') || '';
     $('#s-delivery-low').value = Catalog.getSetting('delivery_percent_low') || '';
     $('#s-delivery-threshold').value = Catalog.getSetting('delivery_threshold_paisa') || '';
