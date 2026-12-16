@@ -73,3 +73,28 @@ create policy "Admin can add to the history"
 
 grant select, insert on public.catalog_history to authenticated;
 grant usage, select on sequence public.catalog_history_id_seq to authenticated;
+
+-- ── 3. Product images ──────────────────────────────────────────────────────
+-- Public read (the storefront shows them); uploads only from the signed-in
+-- admin. The admin panel stores each uploaded photo here and saves its public
+-- URL in the catalog's image_url.
+insert into storage.buckets (id, name, public)
+values ('product-images', 'product-images', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "Anyone can view product images" on storage.objects;
+create policy "Anyone can view product images"
+  on storage.objects for select
+  using (bucket_id = 'product-images');
+
+drop policy if exists "Admin can upload product images" on storage.objects;
+create policy "Admin can upload product images"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'product-images');
+
+drop policy if exists "Admin can delete product images" on storage.objects;
+create policy "Admin can delete product images"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'product-images');

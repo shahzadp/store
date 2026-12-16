@@ -360,26 +360,45 @@ summary {
 
 /* -------------------------------------------------------------- snippets */
 
-.swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.swatch {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  padding: 0;
-}
-
-.swatch[aria-pressed='true'] {
-  outline: 3px solid rgba(107, 75, 143, .35);
+.file-input:focus-visible + .btn {
+  outline: 3px solid rgba(107, 75, 143, .4);
   outline-offset: 2px;
-  border-color: var(--accent);
+}
+
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.upload-row .btn { min-height: 44px; }
+
+.upload-row .status { font-size: 13px; color: var(--ink-muted); }
+.upload-row .status.ok { color: var(--ok); }
+.upload-row .status.err { color: var(--danger); }
+
+.auth-note .status { color: var(--ink-muted); }
+.auth-note .status.ok { color: var(--ok); }
+.auth-note .status.err { color: var(--danger); }
+
+.image-preview { margin-top: 12px; }
+
+.image-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
 }
 
 .draft-note {

@@ -8,13 +8,18 @@
 
 
 
-const TINTS = ['#D9CCEA', '#E8DDF2', '#CFC3E3', '#E3D6EE'];
 
 
 
 const $ = (sel) => document.querySelector(sel);
 
 
+
+// Tint is no longer edited in the panel: an existing product or collection
+// keeps the tint it has (it only shows when there is no image) and a new one
+// starts blank, which the storefront renders with its default placeholder.
+let editingTint = '';
+let editingCollectionTint = '';
 
 function escapeHtml(value) {
 
@@ -210,7 +215,7 @@ function resetForm() {
 
   $('#cancel-btn').hidden = true;
 
-  highlightTint('');
+  editingTint = '';
 
 }
 
@@ -248,7 +253,7 @@ $('#product-form').addEventListener('submit', (event) => {
 
     image_url: $('#f-image').value,
 
-    tint: $('#f-tint').value,
+    tint: editingTint,
 
     in_stock: $('#f-stock').checked,
 
@@ -364,7 +369,7 @@ function resetCollectionForm() {
 
   $('#c-cancel').hidden = true;
 
-  highlightTint('');
+  editingCollectionTint = '';
 
 }
 
@@ -386,7 +391,7 @@ $('#collection-form').addEventListener('submit', (event) => {
 
     image_url: $('#c-image').value,
 
-    tint: $('#c-tint').value,
+    tint: editingCollectionTint,
 
     sort_order: Number($('#c-sort').value) || 0,
 
@@ -480,7 +485,7 @@ $('#collection-list').addEventListener('click', (event) => {
 
   $('#c-image').value = collection.image_url || '';
 
-  $('#c-tint').value = collection.tint || '';
+  editingCollectionTint = collection.tint || '';
 
   $('#c-sort').value = collection.sort_order;
 
@@ -491,8 +496,6 @@ $('#collection-list').addEventListener('click', (event) => {
   $('#c-submit').textContent = 'Save changes';
 
   $('#c-cancel').hidden = false;
-
-  highlightTint(collection.tint);
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -571,7 +574,7 @@ $('#product-list').addEventListener('click', (event) => {
 
   $('#f-image').value = product.image_url || '';
 
-  $('#f-tint').value = product.tint || '';
+  editingTint = product.tint || '';
 
   $('#f-stock').checked = Boolean(product.in_stock);
 
@@ -582,8 +585,6 @@ $('#product-list').addEventListener('click', (event) => {
   $('#submit-btn').textContent = 'Save changes';
 
   $('#cancel-btn').hidden = false;
-
-  highlightTint(product.tint);
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -676,58 +677,7 @@ $('#discard').addEventListener('click', async () => {
 
 
 
-/* --------------------------------------------------------------- swatches */
 
-
-
-function fillSwatches(boxId) {
-
-  const box = document.getElementById(boxId);
-
-  box.innerHTML = TINTS.map(
-
-    (tint) =>
-
-      `<button class="swatch" type="button" data-tint="${tint}" style="background:${tint}" aria-pressed="false" aria-label="Use ${tint}"></button>`,
-
-  ).join('');
-
-
-
-  box.addEventListener('click', (event) => {
-
-    const tint = event.target.dataset.tint;
-
-    if (!tint) return;
-
-    const input = box.dataset.target;
-
-    document.getElementById(input).value =
-
-      document.getElementById(input).value === tint ? '' : tint;
-
-    highlightTint(document.getElementById(input).value);
-
-  });
-
-}
-
-
-
-function highlightTint(value) {
-
-  document.querySelectorAll('.swatch').forEach((el) => {
-
-    el.setAttribute('aria-pressed', String(el.dataset.tint === value));
-
-  });
-
-}
-
-
-
-fillSwatches('swatches');
-fillSwatches('c-swatches');
 
 /* ------------------------------------------------------- search index */
 
@@ -797,6 +747,31 @@ $('#refresh').addEventListener('click', () => {
 /* Keeps the published catalog in Supabase (see supabase-setup.sql) so a
    publish from this panel goes live without a redeploy. The download buttons
    above stay as the offline and git backup path. */
+
+/** Re-encodes a photo to a sane web size; falls back to the original file. */
+async function shrinkImage(file, maxDim = 1600, quality = 0.85) {
+  if (!file.type || !file.type.startsWith('image/')) return file;
+  try {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = url;
+    });
+    URL.revokeObjectURL(url);
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+    if (scale === 1 && file.size < 800 * 1024) return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    return blob || file;
+  } catch (err) {
+    return file;
+  }
+}
 
 const Cloud = (() => {
   const SESSION_KEY = 'alexstore.adminSession.v1';
@@ -887,7 +862,35 @@ const Cloud = (() => {
     return now;
   }
 
-  return { ready, load, save, clear, valid, signIn, publish, history, restore, get session() { return session; } };
+    /** Uploads a photo to the public product-images bucket, returns its URL. */
+  async function uploadImage(file) {
+    const s = await valid();
+    if (!s) throw new Error('Please sign in first.');
+    const blob = await shrinkImage(file);
+    const ext = /png/.test(blob.type) ? 'png' : 'jpg';
+    const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const res = await fetch(`${base()}/storage/v1/object/product-images/${path}`, {
+      method: 'POST',
+      headers: {
+        apikey: key(),
+        Authorization: `Bearer ${s.access_token}`,
+        'Content-Type': blob.type || 'image/jpeg',
+        'x-upsert': 'false'
+      },
+      body: blob
+    });
+    if (!res.ok) {
+      let message = `Upload failed (${res.status})`;
+      try {
+        const data = await res.json();
+        message = data.message || data.error || message;
+      } catch (err) { /* plain-text error body */ }
+      throw new Error(message);
+    }
+    return `${base()}/storage/v1/object/public/product-images/${path}`;
+  }
+
+  return { ready, load, save, clear, valid, signIn, publish, history, restore, uploadImage, get session() { return session; } };
 })();
 
 function renderCloud() {
@@ -987,6 +990,50 @@ if (!Cloud.ready()) {
 // worker away from the storefront; it only makes the panel itself work offline.
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./admin-sw.js', { scope: './admin' }).catch(() => {});
+
+/* ------------------------------------------------------- image uploads */
+// One helper for each image field: paste a URL, or upload a file which is
+// stored in Supabase and fills the URL field.
+function wireUpload(fileId, urlId, statusId, previewId) {
+  const input = document.getElementById(fileId);
+  const urlField = document.getElementById(urlId);
+  const statusEl = document.getElementById(statusId);
+  const preview = document.getElementById(previewId);
+  const previewImg = preview.querySelector('img');
+
+  function showPreview() {
+    const value = urlField.value.trim();
+    const ok = /^https?:\/\//i.test(value);
+    preview.hidden = !ok;
+    if (ok) previewImg.src = value;
+    else previewImg.removeAttribute('src');
+  }
+
+  urlField.addEventListener('input', showPreview);
+  showPreview();
+
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    statusEl.textContent = 'Uploading…';
+    statusEl.className = 'status';
+    try {
+      urlField.value = await Cloud.uploadImage(file);
+      showPreview();
+      statusEl.textContent = 'Uploaded';
+      statusEl.className = 'status ok';
+    } catch (err) {
+      statusEl.textContent = err.message;
+      statusEl.className = 'status err';
+    } finally {
+      input.value = '';
+    }
+  });
+}
+
+wireUpload('f-image-file', 'f-image', 'upload-status', 'image-preview');
+wireUpload('c-image-file', 'c-image', 'c-upload-status', 'c-image-preview');
+
 }
 
 /* ------------------------------------------------------------------- boot */
