@@ -20,10 +20,18 @@ const $ = (sel) => document.querySelector(sel);
 // starts blank, which the storefront renders with its default placeholder.
 let editingTint = '';
 let editingCollectionTint = '';
+// The sort value of the item being edited; 0 means "new item - append".
+let editingSort = 0;
+let editingCollectionSort = 0;
 
 /** Sort value that puts a new item at the end of the list. */
 function nextSort(items) {
   return items.length ? Number(items[items.length - 1].sort_order) + 10 : 0;
+}
+
+/** Keeps an edited item's place; appends a new one. */
+function sortForSubmit(items, id, editing) {
+  return id ? editing : nextSort(items);
 }
 
 function escapeHtml(value) {
@@ -146,7 +154,7 @@ function renderList(products) {
 
             ${p.description ? `<div class="row__desc">${escapeHtml(p.description)}</div>` : ''}
 
-            <div class="row__meta">${escapeHtml(p.category)} · ${escapeHtml(price)} · sort ${p.sort_order} · /${escapeHtml(p.slug)}</div>
+            <div class="row__meta">${escapeHtml(p.category)} · ${escapeHtml(price)} · /${escapeHtml(p.slug)}</div>
 
           </div>
 
@@ -218,7 +226,7 @@ function resetForm() {
 
   $('#f-stock').checked = true;
 
-  $('#f-sort').value = nextSort(Catalog.listProducts());
+  editingSort = 0;
 
   $('#form-title').textContent = 'Add a product';
 
@@ -268,7 +276,7 @@ $('#product-form').addEventListener('submit', (event) => {
 
     in_stock: $('#f-stock').checked,
 
-    sort_order: Number($('#f-sort').value) || 0,
+    sort_order: sortForSubmit(Catalog.listProducts(), $('#f-id').value, editingSort),
 
   };
 
@@ -346,7 +354,7 @@ function renderCollections() {
 
             <div class="row__name">${escapeHtml(c.title)}</div>
 
-            <div class="row__meta">sort ${c.sort_order} · /${escapeHtml(c.slug)}</div>
+            <div class="row__meta">/${escapeHtml(c.slug)}</div>
 
           </div>
 
@@ -378,7 +386,7 @@ function resetCollectionForm() {
 
   $('#c-id').value = '';
 
-  $('#c-sort').value = nextSort(Catalog.listCollections());
+  editingCollectionSort = 0;
 
   $('#c-title').textContent = 'Add a collection';
 
@@ -410,7 +418,7 @@ $('#collection-form').addEventListener('submit', (event) => {
 
     tint: editingCollectionTint,
 
-    sort_order: Number($('#c-sort').value) || 0,
+    sort_order: sortForSubmit(Catalog.listCollections(), $('#c-id').value, editingCollectionSort),
 
   };
 
@@ -514,7 +522,7 @@ $('#collection-list').addEventListener('click', (event) => {
 
   editingCollectionTint = collection.tint || '';
 
-  $('#c-sort').value = collection.sort_order;
+  editingCollectionSort = collection.sort_order;
 
 
 
@@ -607,7 +615,7 @@ $('#product-list').addEventListener('click', (event) => {
 
   $('#f-slug').value = product.slug;
 
-  $('#f-sort').value = product.sort_order;
+  editingSort = product.sort_order;
 
   $('#f-image').value = product.image_url || '';
 
@@ -990,6 +998,8 @@ $('#cloud-history').addEventListener('click', async (event) => {
   button.disabled = true;
   try {
     await Cloud.restore(button.dataset.restore);
+    Catalog.clearDraft();
+    updateDraftNote();
     status('Restored an earlier catalog to the live site', 'ok');
     loadHistory();
   } catch (err) {
@@ -1028,7 +1038,11 @@ $('#cloud-publish').addEventListener('click', async () => {
   status('Publishing…');
   try {
     const at = await Cloud.publish(Catalog.toSql(), Catalog.toJson());
-    status(`Published at ${new Date(at).toLocaleTimeString()} - visitors see it now; your local edits stay here until discarded`, 'ok');
+    // The published copy now holds everything, so the local draft is no longer
+    // "unpublished edits" - clear it so the note stays honest.
+    Catalog.clearDraft();
+    updateDraftNote();
+    status(`Published at ${new Date(at).toLocaleTimeString()} - visitors see it now`, 'ok');
     loadHistory();
   } catch (err) {
     status(`Publish failed: ${err.message}`, 'err');

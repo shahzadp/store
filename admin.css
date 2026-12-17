@@ -574,7 +574,65 @@ summary {
 .advanced__group[open] > summary::after { content: '−'; }
 .advanced__group[open] { padding-bottom: 18px; }
 
-.list-title { margin-top: 26px; }
+.list-title {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------- polish */
+
+.bar h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar h1::before {
+  content: 'A';
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  flex: none;
+}
+
+.card h2 { letter-spacing: -0.01em; }
+
+.btn-solid {
+  box-shadow: 0 10px 22px -14px rgba(107, 75, 143, .8);
+}
+
+.btn-solid:hover {
+  box-shadow: 0 12px 26px -14px rgba(107, 75, 143, .9);
+}
+
+details > summary { transition: color .15s ease; }
+details > summary:hover { color: var(--accent); }
+
+.row {
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.row:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 8px 18px -16px rgba(46, 38, 56, .5);
+}
+
+.row__thumb { border-radius: 10px; }
+.badge { align-self: flex-start; }
+.row__actions .btn { min-height: 44px; }
+
+.draft-note--active {
+  color: var(--danger);
+  font-weight: 600;
+}
 
 /* ------------------------------------------------------------- responsive */
 
