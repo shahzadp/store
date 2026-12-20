@@ -57,7 +57,10 @@ const Catalog = (() => {
     // Migration: catalogs published before a column existed still load. SQLite
     // has no "ADD COLUMN IF NOT EXISTS", so the duplicate error is the normal
     // path once the published catalog already carries it.
-    try { db.run("ALTER TABLE products ADD COLUMN supplier TEXT NOT NULL DEFAULT ''"); } catch (err) { /* already present */ }
+    try { db.run("ALTER TABLE products ADD COLUMN vendor TEXT NOT NULL DEFAULT ''"); } catch (err) { /* already present */ }
+
+    // The column was briefly named supplier; carry those values over once.
+    try { db.run("UPDATE products SET vendor = supplier WHERE (vendor IS NULL OR vendor = '') AND supplier IS NOT NULL AND supplier != ''"); } catch (err) { /* no supplier column */ }
 
     // Guard against a malformed catalog silently producing an empty site.
     const { count } = one('SELECT COUNT(*) AS count FROM products');
@@ -127,7 +130,7 @@ const Catalog = (() => {
       .map(
         (p) =>
           `  (${escape(p.slug)}, ${escape(p.name)}, ${escape(p.description)}, ` +
-          `${escape(p.details)}, ${escape(p.specs)}, ${escape(p.options)}, ${escape(p.category)}, ${escape(p.supplier || '')}, ` +
+          `${escape(p.details)}, ${escape(p.specs)}, ${escape(p.options)}, ${escape(p.category)}, ${escape(p.vendor || '')}, ` +
           `${p.price_cents}, ${escape(p.image_url)}, ` +
           `${escape(p.tint)}, ${p.in_stock ? 1 : 0}, ${p.sort_order})`,
       )
@@ -166,8 +169,8 @@ CREATE TABLE IF NOT EXISTS products (
   name        TEXT    NOT NULL,
   description TEXT    NOT NULL DEFAULT '',
   category    TEXT    NOT NULL DEFAULT 'General',
-  -- Who supplies it. Empty means "no supplier".
-  supplier    TEXT    NOT NULL DEFAULT '',
+  -- Who supplies it. Empty means "no vendor".
+  vendor    TEXT    NOT NULL DEFAULT '',
   price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
   -- Long-form copy for the product page. The description column stays the
   -- one-line version used on cards, in search and in the WhatsApp message.
@@ -211,13 +214,13 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT OR IGNORE INTO settings (key, value) VALUES
 ${settingLines};
 
-INSERT INTO products (slug, name, description, details, specs, options, category, supplier, price_cents, image_url, tint, in_stock, sort_order) VALUES
+INSERT INTO products (slug, name, description, details, specs, options, category, vendor, price_cents, image_url, tint, in_stock, sort_order) VALUES
 ${productLines}
 ON CONFLICT (slug) DO UPDATE SET
   name        = excluded.name,
   description = excluded.description,
   category    = excluded.category,
-  supplier    = excluded.supplier,
+  vendor    = excluded.vendor,
   price_cents = excluded.price_cents,
   image_url   = excluded.image_url,
   tint        = excluded.tint,
@@ -481,10 +484,10 @@ ${vectors.length ? `\n-- Semantic search index.\nDELETE FROM product_vectors;\n\
         ? input.category.trim().slice(0, 60)
         : 'General';
 
-    // Who supplies it. Optional: empty means no supplier, and the product
-    // page then shows no supplier tag at all.
-    const supplier =
-      typeof input.supplier === 'string' ? input.supplier.trim().slice(0, 60) : '';
+    // Who supplies it. Optional: empty means no vendor, and the product
+    // page then shows no vendor tag at all.
+    const vendor =
+      typeof input.vendor === 'string' ? input.vendor.trim().slice(0, 60) : '';
 
     const requested = typeof input.slug === 'string' ? input.slug.trim().toLowerCase() : '';
     const slug = requested || slugify(name);
@@ -508,7 +511,7 @@ ${vectors.length ? `\n-- Semantic search index.\nDELETE FROM product_vectors;\n\
         specs,
         options,
         category,
-        supplier,
+        vendor,
         price_cents: price,
         image_url: imageUrl,
         tint: typeof input.tint === 'string' && input.tint.trim() ? input.tint.trim() : null,
@@ -568,10 +571,10 @@ ${vectors.length ? `\n-- Semantic search index.\nDELETE FROM product_vectors;\n\
 
     run(
       `INSERT INTO products
-         (slug, name, description, details, specs, options, category, supplier, price_cents, image_url, tint, in_stock, sort_order)
+         (slug, name, description, details, specs, options, category, vendor, price_cents, image_url, tint, in_stock, sort_order)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [value.slug, value.name, value.description, value.details, value.specs, value.options,
-       value.category, value.supplier, value.price_cents, value.image_url, value.tint,
+       value.category, value.vendor, value.price_cents, value.image_url, value.tint,
        value.in_stock, value.sort_order],
     );
     saveDraft();
@@ -586,11 +589,11 @@ ${vectors.length ? `\n-- Semantic search index.\nDELETE FROM product_vectors;\n\
     run(
       `UPDATE products
           SET slug = ?, name = ?, description = ?, details = ?, specs = ?, options = ?,
-              category = ?, supplier = ?, price_cents = ?, image_url = ?, tint = ?,
+              category = ?, vendor = ?, price_cents = ?, image_url = ?, tint = ?,
               in_stock = ?, sort_order = ?
         WHERE id = ?`,
       [value.slug, value.name, value.description, value.details, value.specs, value.options,
-       value.category, value.supplier, value.price_cents, value.image_url, value.tint,
+       value.category, value.vendor, value.price_cents, value.image_url, value.tint,
        value.in_stock, value.sort_order, id],
     );
     saveDraft();
@@ -771,7 +774,7 @@ function withRefundPolicy(text) {
       slug: p.slug,
       name: p.name,
       category: p.category,
-      supplier: p.supplier || '',
+      vendor: p.vendor || '',
       price_cents: p.price_cents,
       in_stock: Boolean(p.in_stock),
       description: p.description,

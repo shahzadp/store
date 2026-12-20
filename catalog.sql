@@ -21,9 +21,9 @@ CREATE TABLE IF NOT EXISTS products (
 
 
   category    TEXT    NOT NULL DEFAULT 'General',
-  -- Who supplies it. Empty means "no supplier". A plain text tag, shown and
+  -- Who supplies it. Empty means "no vendor". A plain text tag, shown and
   -- filterable on the product and shop pages.
-  supplier    TEXT    NOT NULL DEFAULT '',
+  vendor    TEXT    NOT NULL DEFAULT '',
 
 
   price_cents INTEGER NOT NULL CHECK (price_cents >= 0),

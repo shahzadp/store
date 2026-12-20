@@ -55,25 +55,25 @@ function selectedCategory() {
   return typed || $('#f-category').value || 'General';
 }
 
-/** Rebuilds the supplier selector; "No supplier" is always the first option. */
-function fillSupplierOptions() {
+/** Rebuilds the vendor selector; "No vendor" is always the first option. */
+function fillVendorOptions() {
   if (!Catalog.isReady()) return;
-  const select = $('#f-supplier');
+  const select = $('#f-vendor');
   const current = select.value;
-  const suppliers = [...new Set(
-    Catalog.listProducts().map((p) => p.supplier || '').filter(Boolean),
+  const vendors = [...new Set(
+    Catalog.listProducts().map((p) => p.vendor || '').filter(Boolean),
   )].sort((a, b) => a.localeCompare(b));
-  select.innerHTML = [''].concat(suppliers)
-    .map((s) => `<option value="${escapeHtml(s)}">${s ? escapeHtml(s) : 'No supplier'}</option>`)
+  select.innerHTML = [''].concat(vendors)
+    .map((s) => `<option value="${escapeHtml(s)}">${s ? escapeHtml(s) : 'No vendor'}</option>`)
     .join('');
-  if (suppliers.includes(current)) select.value = current;
+  if (vendors.includes(current)) select.value = current;
 }
 
-/** The chosen supplier, or the one typed into the "new supplier" box. */
-function selectedSupplier() {
-  const box = $('#f-supplier-new');
+/** The chosen vendor, or the one typed into the "new vendor" box. */
+function selectedVendor() {
+  const box = $('#f-vendor-new');
   const typed = box.hidden ? '' : box.value.trim();
-  return typed || $('#f-supplier').value || '';
+  return typed || $('#f-vendor').value || '';
 }
 
 function escapeHtml(value) {
@@ -232,7 +232,7 @@ function refresh() {
 
   fillCategoryOptions();
 
-  fillSupplierOptions();
+  fillVendorOptions();
 
 }
 
@@ -276,7 +276,7 @@ function resetForm() {
 
   $('#f-category-new').hidden = true;
 
-  $('#f-supplier-new').hidden = true;
+  $('#f-vendor-new').hidden = true;
 
   $('#form-title').textContent = 'Add a product';
 
@@ -316,7 +316,7 @@ $('#product-form').addEventListener('submit', async (event) => {
     options: $('#f-options').value,
     category: selectedCategory(),
 
-    supplier: selectedSupplier(),
+    vendor: selectedVendor(),
 
     price_cents: priceCents,
 
@@ -412,10 +412,10 @@ $('#add-category').addEventListener('click', () => {
 
 });
 
-// Same for suppliers - most products come from a supplier already in the list.
-$('#add-supplier').addEventListener('click', () => {
+// Same for vendors - most products come from a vendor already in the list.
+$('#add-vendor').addEventListener('click', () => {
 
-  const box = $('#f-supplier-new');
+  const box = $('#f-vendor-new');
 
   box.hidden = !box.hidden;
 
@@ -759,7 +759,7 @@ $('#product-list').addEventListener('click', async (event) => {
     .join('\n');
   $('#f-category').value = product.category || 'General';
 
-  $('#f-supplier').value = product.supplier || '';
+  $('#f-vendor').value = product.vendor || '';
 
   $('#f-price').value = (product.price_cents / 100).toFixed(2);
 
@@ -1208,8 +1208,12 @@ $('#cloud-signout').addEventListener('click', () => {
 $('#cloud-publish').addEventListener('click', async () => {
   const button = $('#cloud-publish');
   button.disabled = true;
-  status('Publishing…');
   try {
+    // A publish always carries a current index: the products' text is what
+    // search matches, so embedding first is the only correct order.
+    status('Building search index…');
+    await buildIndex();
+    status('Publishing catalog…');
     const at = await Cloud.publish(Catalog.toSql(), Catalog.toJson());
     // The published copy now holds everything, so the local draft is no longer
     // "unpublished edits" - clear it so the note stays honest.

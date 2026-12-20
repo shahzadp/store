@@ -147,7 +147,7 @@ a:hover {
   color: var(--ink-accent);
 }
 
-/* Category and supplier on the product page: both isolate the shop. */
+/* Category and vendor on the product page: both isolate the shop. */
 .cat__link {
   color: inherit;
   text-decoration: none;
@@ -164,8 +164,8 @@ a:hover {
   opacity: 0.6;
 }
 
-/* The supplier pill row sits right under the category row. */
-#supplier-filters {
+/* The vendor pill row sits right under the category row. */
+#vendor-filters {
   margin-top: -24px;
 }
 
