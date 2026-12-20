@@ -2845,3 +2845,41 @@ body.quickview-open {
 
   .products { gap: 22px 10px; }
 }
+
+/* ==========================================================================
+   Phone toolbar readability (2026-12-21)
+
+   "11 ITEMS  SORT [Featured]" was set entirely in uppercase monospace - the
+   house's editorial voice, but at 360px it reads as texture rather than
+   words. On phones the count becomes normal sentence case in the body font,
+   and the sort control gets real height so it can be aimed at with a thumb.
+   ========================================================================== */
+@media (max-width: 700px) {
+  .shop-tools {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .catalog-count {
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+  }
+
+  .sort {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    gap: 8px;
+  }
+
+  .sort__select {
+    font-size: 15px;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+}
