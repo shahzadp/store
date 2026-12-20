@@ -2811,3 +2811,37 @@ body.quickview-open {
 .media-action.share--done {
   color: var(--accent);
 }
+
+/* ==========================================================================
+   Phone width, second pass (2026-12-21)
+
+   The 20px gutter was a compromise from the two-up grid era; 12px uses the
+   screen properly and lets the cards breathe. The count and sort label were
+   11-12px muted mono - legible on a desktop, squinting on a phone - so they
+   get a size and a darker ink, and the select gets room to be tapped.
+   ========================================================================== */
+@media (max-width: 700px) {
+  :root { --gutter: 12px; }
+
+  .shop-tools { gap: 10px; }
+
+  .catalog-count {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--ink-body);
+  }
+
+  .sort {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--ink-body);
+  }
+
+  .sort__select {
+    font-size: 14px;
+    min-height: 38px;
+    padding: 8px 10px;
+  }
+
+  .products { gap: 22px 10px; }
+}
