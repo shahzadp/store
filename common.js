@@ -153,7 +153,6 @@ const Store = (() => {
                 <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
                 <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path>
               </svg>
-              <span class="share__label">Share link</span>
             </button>`;
   }
 
@@ -189,7 +188,7 @@ const Store = (() => {
       }
 
       const label = button.querySelector('.share__label');
-      const original = label ? label.textContent : '';
+      const original = label ? label.textContent : button.getAttribute('aria-label');
 
       let copied = false;
       try {
@@ -213,11 +212,16 @@ const Store = (() => {
       }
 
       button.classList.toggle('share--done', copied);
-      if (label) label.textContent = copied ? 'Link copied' : 'Copy failed';
+      // With no visible label (icon-only), the confirmation moves to the
+      // accessible name and the class that tints the icon.
+      const feedback = copied ? 'Link copied' : 'Copy failed';
+      if (label) label.textContent = feedback;
+      else button.setAttribute('aria-label', feedback);
 
       setTimeout(() => {
         button.classList.remove('share--done');
         if (label) label.textContent = original;
+        else button.setAttribute('aria-label', original);
       }, 2000);
     });
   }
@@ -504,7 +508,12 @@ const Store = (() => {
             </a>
             <div class="product__actions-row">
               <button class="quickview-btn" type="button" data-quickview-slug="${escapeHtml(product.slug)}"
-                      aria-label="Quick view: ${escapeHtml(product.name)}">Quick view</button>
+                      aria-label="Quick view: ${escapeHtml(product.name)}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.6" aria-hidden="true">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
               ${shareButton(product, 'share--row')}
             </div>
           </div>

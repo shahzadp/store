@@ -2673,3 +2673,86 @@ body.quickview-open {
     transform: translateX(18px);
   }
 }
+
+/* ==========================================================================
+   Phone polish (2026-12-21)
+
+   At 360px the shop's filter pills wrapped into four rows before a single
+   product, the sort control was a full-size select, and the card actions were
+   two text buttons squeezed into circles. Each becomes the smallest honest
+   version of itself here; nothing is removed.
+   ========================================================================== */
+@media (max-width: 700px) {
+  /* One scrollable row per axis instead of wrapping into many rows. */
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-bottom: 10px;
+    padding-bottom: 2px;
+  }
+
+  .filters::-webkit-scrollbar { display: none; }
+
+  .filter { flex: none; }
+
+  #vendor-filters { margin-top: 0; }
+
+  .shop-tools { gap: 8px; }
+
+  .sort { font-size: 11px; }
+
+  .sort__select {
+    height: 34px;
+    padding: 0 26px 0 8px;
+    font-size: 12px;
+  }
+
+  .products { gap: 22px 12px; }
+}
+
+/* Share is an icon everywhere: the label was what made it read as a third
+   kind of button next to Buy and Quick view. Its aria-label still names the
+   product, and the copy confirmation moves to the icon (share--done). */
+.share {
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  flex: none;
+}
+
+.product__actions .share {
+  width: 42px;
+  padding: 0;
+}
+
+.product__actions-row { gap: 8px; }
+
+.product__actions-row .share,
+.product__actions-row .quickview-btn {
+  flex: 0 0 42px;
+  width: 42px;
+  padding: 0;
+}
+
+.quickview-btn {
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+}
+
+.share--lg {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  /* The buy button keeps the width; the share icon sits beside it. */
+  .product-detail__actions .btn { flex: 1 1 auto; }
+  .product-detail__actions .share { flex: 0 0 48px; }
+}
