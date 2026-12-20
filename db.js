@@ -54,6 +54,11 @@ const Catalog = (() => {
       }
     }
 
+    // Migration: catalogs published before a column existed still load. SQLite
+    // has no "ADD COLUMN IF NOT EXISTS", so the duplicate error is the normal
+    // path once the published catalog already carries it.
+    try { db.run("ALTER TABLE products ADD COLUMN supplier TEXT NOT NULL DEFAULT ''"); } catch (err) { /* already present */ }
+
     // Guard against a malformed catalog silently producing an empty site.
     const { count } = one('SELECT COUNT(*) AS count FROM products');
     if (!count) throw new Error('Catalog loaded but contains no products');
@@ -122,7 +127,7 @@ const Catalog = (() => {
       .map(
         (p) =>
           `  (${escape(p.slug)}, ${escape(p.name)}, ${escape(p.description)}, ` +
-          `${escape(p.details)}, ${escape(p.specs)}, ${escape(p.options)}, ${escape(p.category)}, ` +
+          `${escape(p.details)}, ${escape(p.specs)}, ${escape(p.options)}, ${escape(p.category)}, ${escape(p.supplier || '')}, ` +
           `${p.price_cents}, ${escape(p.image_url)}, ` +
           `${escape(p.tint)}, ${p.in_stock ? 1 : 0}, ${p.sort_order})`,
       )
@@ -160,8 +165,10 @@ CREATE TABLE IF NOT EXISTS products (
   slug        TEXT    NOT NULL UNIQUE,
   name        TEXT    NOT NULL,
   description TEXT    NOT NULL DEFAULT '',
-  category    TEXT    NOT NULL DEFAULT 'General',
-  price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
+  category    TEXT    NOT NULL DEFAULT 'General',
+  -- Who supplies it. Empty means "no supplier".
+  supplier    TEXT    NOT NULL DEFAULT '',
+  price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
   -- Long-form copy for the product page. The description column stays the
   -- one-line version used on cards, in search and in the WhatsApp message.
   details     TEXT,
@@ -204,12 +211,13 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT OR IGNORE INTO settings (key, value) VALUES
 ${settingLines};
 
-INSERT INTO products (slug, name, description, details, specs, options, category, price_cents, image_url, tint, in_stock, sort_order) VALUES
+INSERT INTO products (slug, name, description, details, specs, options, category, supplier, price_cents, image_url, tint, in_stock, sort_order) VALUES
 ${productLines}
 ON CONFLICT (slug) DO UPDATE SET
   name        = excluded.name,
   description = excluded.description,
-  category    = excluded.category,
+  category    = excluded.category,
+  supplier    = excluded.supplier,
   price_cents = excluded.price_cents,
   image_url   = excluded.image_url,
   tint        = excluded.tint,
@@ -468,10 +476,15 @@ ${vectors.length ? `\n-- Semantic search index.\nDELETE FROM product_vectors;\n\
       errors.price_cents = 'Must be whole paisa, e.g. 780000 for Rs 7,800';
     }
 
-    const category =
-      typeof input.category === 'string' && input.category.trim()
-        ? input.category.trim().slice(0, 60)
-        : 'General';
+    const category =
+      typeof input.category === 'string' && input.category.trim()
+        ? input.category.trim().slice(0, 60)
+        : 'General';
+
+    // Who supplies it. Optional: empty means no supplier, and the product
+    // page then shows no supplier tag at all.
+    const supplier =
+      typeof input.supplier === 'string' ? input.supplier.trim().slice(0, 60) : '';
 
     const requested = typeof input.slug === 'string' ? input.slug.trim().toLowerCase() : '';
     const slug = requested || slugify(name);
@@ -494,8 +507,9 @@ ${vectors.length ? `\n-- Semantic search index.\nDELETE FROM product_vectors;\n\
         details,
         specs,
         options,
-        category,
-        price_cents: price,
+        category,
+        supplier,
+        price_cents: price,
         image_url: imageUrl,
         tint: typeof input.tint === 'string' && input.tint.trim() ? input.tint.trim() : null,
         in_stock: input.in_stock === false || input.in_stock === 0 ? 0 : 1,
@@ -554,10 +568,10 @@ ${vectors.length ? `\n-- Semantic search index.\nDELETE FROM product_vectors;\n\
 
     run(
       `INSERT INTO products
-         (slug, name, description, details, specs, options, category, price_cents, image_url, tint, in_stock, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (slug, name, description, details, specs, options, category, supplier, price_cents, image_url, tint, in_stock, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [value.slug, value.name, value.description, value.details, value.specs, value.options,
-       value.category, value.price_cents, value.image_url, value.tint,
+       value.category, value.supplier, value.price_cents, value.image_url, value.tint,
        value.in_stock, value.sort_order],
     );
     saveDraft();
@@ -572,11 +586,11 @@ ${vectors.length ? `\n-- Semantic search index.\nDELETE FROM product_vectors;\n\
     run(
       `UPDATE products
           SET slug = ?, name = ?, description = ?, details = ?, specs = ?, options = ?,
-              category = ?, price_cents = ?, image_url = ?, tint = ?,
+              category = ?, supplier = ?, price_cents = ?, image_url = ?, tint = ?,
               in_stock = ?, sort_order = ?
         WHERE id = ?`,
       [value.slug, value.name, value.description, value.details, value.specs, value.options,
-       value.category, value.price_cents, value.image_url, value.tint,
+       value.category, value.supplier, value.price_cents, value.image_url, value.tint,
        value.in_stock, value.sort_order, id],
     );
     saveDraft();
@@ -757,6 +771,7 @@ function withRefundPolicy(text) {
       slug: p.slug,
       name: p.name,
       category: p.category,
+      supplier: p.supplier || '',
       price_cents: p.price_cents,
       in_stock: Boolean(p.in_stock),
       description: p.description,

@@ -237,7 +237,10 @@ function render(product) {
         <div class="product-detail__media">${media}</div>
 
         <div class="product-detail__body">
-          <div class="cat">${Store.escapeHtml(product.category)}</div>
+          <div class="cat">
+            <a class="cat__link" href="./shop.html?category=${encodeURIComponent(product.category)}">${Store.escapeHtml(product.category)}</a>
+            ${product.supplier ? `<span class="cat__dot" aria-hidden="true">·</span><a class="cat__link" href="./shop.html?supplier=${encodeURIComponent(product.supplier)}">${Store.escapeHtml(product.supplier)}</a>` : ''}
+          </div>
           <h1 class="product-detail__name">${Store.escapeHtml(product.name)}</h1>
 
           <div class="product-detail__price">${Store.priceHtml(product.price_cents)}</div>

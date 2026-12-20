@@ -5,7 +5,9 @@
 
 let allProducts = [];
 let categories = [];
+let suppliers = [];
 let activeCategory = 'All';
+let activeSupplier = '';
 let activeSort = 'featured';
 
 const SORTERS = {
@@ -16,10 +18,13 @@ const SORTERS = {
 };
 
 function visibleProducts() {
-  const filtered =
-    activeCategory === 'All'
-      ? [...allProducts]
-      : allProducts.filter((p) => p.category === activeCategory);
+  let filtered = [...allProducts];
+  if (activeCategory !== 'All') {
+    filtered = filtered.filter((p) => p.category === activeCategory);
+  }
+  if (activeSupplier) {
+    filtered = filtered.filter((p) => p.supplier === activeSupplier);
+  }
 
   const sorter = SORTERS[activeSort];
   return sorter ? filtered.sort(sorter) : filtered;
@@ -32,7 +37,7 @@ function render() {
   list.setAttribute('aria-busy', 'false');
   list.innerHTML = visible.length
     ? visible.map(Store.productCard).join('')
-    : '<li class="catalog-status">Nothing in this category yet.</li>';
+    : '<li class="catalog-status">Nothing matches these filters yet.</li>';
 
   const noun = visible.length === 1 ? 'item' : 'items';
   document.getElementById('count').textContent =
@@ -51,6 +56,20 @@ function renderFilters() {
                  aria-pressed="${category === activeCategory}">${Store.escapeHtml(category)}</button>`,
     )
     .join('');
+
+  // Supplier pills: only the suppliers that actually have products, and the
+  // whole row disappears when none does - an empty filter row is noise.
+  suppliers = [...new Set(allProducts.map((p) => p.supplier).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b));
+  const supplierBox = document.getElementById('supplier-filters');
+  supplierBox.hidden = suppliers.length === 0;
+  supplierBox.innerHTML = ['', ...suppliers]
+    .map(
+      (supplier) =>
+        `<button class="filter" type="button" data-supplier="${Store.escapeHtml(supplier)}"
+                 aria-pressed="${supplier === activeSupplier}">${supplier ? Store.escapeHtml(supplier) : 'All suppliers'}</button>`,
+    )
+    .join('');
 }
 
 /** Honours ?category= so a Collections card can deep-link into a filter. */
@@ -60,6 +79,13 @@ function readCategoryFromUrl() {
 
   const match = allProducts.find((p) => p.category === requested);
   return match ? match.category : 'All';
+}
+
+/** Honours ?supplier= so a product's supplier tag can deep-link into a filter. */
+function readSupplierFromUrl() {
+  const requested = new URLSearchParams(window.location.search).get('supplier');
+  if (!requested) return '';
+  return allProducts.some((p) => p.supplier === requested) ? requested : '';
 }
 
 /** Honours ?sort= so a sorted view can be shared or reloaded. */
@@ -75,6 +101,8 @@ function writeUrlParams() {
   const url = new URL(window.location);
   if (activeCategory === 'All') url.searchParams.delete('category');
   else url.searchParams.set('category', activeCategory);
+  if (activeSupplier) url.searchParams.set('supplier', activeSupplier);
+  else url.searchParams.delete('supplier');
   if (activeSort === 'featured') url.searchParams.delete('sort');
   else url.searchParams.set('sort', activeSort);
   history.replaceState(null, '', url);
@@ -87,8 +115,21 @@ document.getElementById('filters').addEventListener('click', (event) => {
   activeCategory = button.dataset.category;
   writeUrlParams();
 
-  document.querySelectorAll('.filter').forEach((el) => {
+  document.querySelectorAll('#filters .filter').forEach((el) => {
     el.setAttribute('aria-pressed', String(el.dataset.category === activeCategory));
+  });
+  render();
+});
+
+document.getElementById('supplier-filters').addEventListener('click', (event) => {
+  const button = event.target.closest('.filter');
+  if (!button) return;
+
+  activeSupplier = button.dataset.supplier || '';
+  writeUrlParams();
+
+  document.querySelectorAll('#supplier-filters .filter').forEach((el) => {
+    el.setAttribute('aria-pressed', String((el.dataset.supplier || '') === activeSupplier));
   });
   render();
 });
@@ -104,6 +145,7 @@ async function start() {
 
   allProducts = Catalog.listProducts();
   activeCategory = readCategoryFromUrl();
+  activeSupplier = readSupplierFromUrl();
   activeSort = readSortFromUrl();
   document.getElementById('sort').value = activeSort;
   renderFilters();

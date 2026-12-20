@@ -55,6 +55,27 @@ function selectedCategory() {
   return typed || $('#f-category').value || 'General';
 }
 
+/** Rebuilds the supplier selector; "No supplier" is always the first option. */
+function fillSupplierOptions() {
+  if (!Catalog.isReady()) return;
+  const select = $('#f-supplier');
+  const current = select.value;
+  const suppliers = [...new Set(
+    Catalog.listProducts().map((p) => p.supplier || '').filter(Boolean),
+  )].sort((a, b) => a.localeCompare(b));
+  select.innerHTML = [''].concat(suppliers)
+    .map((s) => `<option value="${escapeHtml(s)}">${s ? escapeHtml(s) : 'No supplier'}</option>`)
+    .join('');
+  if (suppliers.includes(current)) select.value = current;
+}
+
+/** The chosen supplier, or the one typed into the "new supplier" box. */
+function selectedSupplier() {
+  const box = $('#f-supplier-new');
+  const typed = box.hidden ? '' : box.value.trim();
+  return typed || $('#f-supplier').value || '';
+}
+
 function escapeHtml(value) {
 
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -211,6 +232,8 @@ function refresh() {
 
   fillCategoryOptions();
 
+  fillSupplierOptions();
+
 }
 
 
@@ -253,6 +276,8 @@ function resetForm() {
 
   $('#f-category-new').hidden = true;
 
+  $('#f-supplier-new').hidden = true;
+
   $('#form-title').textContent = 'Add a product';
 
   $('#submit-btn').textContent = 'Add product';
@@ -290,6 +315,8 @@ $('#product-form').addEventListener('submit', async (event) => {
     specs: $('#f-specs').value,
     options: $('#f-options').value,
     category: selectedCategory(),
+
+    supplier: selectedSupplier(),
 
     price_cents: priceCents,
 
@@ -378,6 +405,17 @@ $('#cancel-btn').addEventListener('click', resetForm);
 $('#add-category').addEventListener('click', () => {
 
   const box = $('#f-category-new');
+
+  box.hidden = !box.hidden;
+
+  if (!box.hidden) box.focus();
+
+});
+
+// Same for suppliers - most products come from a supplier already in the list.
+$('#add-supplier').addEventListener('click', () => {
+
+  const box = $('#f-supplier-new');
 
   box.hidden = !box.hidden;
 
@@ -720,6 +758,8 @@ $('#product-list').addEventListener('click', async (event) => {
     })
     .join('\n');
   $('#f-category').value = product.category || 'General';
+
+  $('#f-supplier').value = product.supplier || '';
 
   $('#f-price').value = (product.price_cents / 100).toFixed(2);
 
