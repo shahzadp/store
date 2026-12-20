@@ -493,8 +493,27 @@ const Store = (() => {
     return `
       <li>
         <article class="product">
-          <a class="product__link" href="${escapeHtml(detail)}" aria-hidden="true" tabindex="-1">${media}</a>
-          ${saveFab(product)}
+          <div class="product__media">
+            <a class="product__link" href="${escapeHtml(detail)}" aria-hidden="true" tabindex="-1">${media}</a>
+            ${saveFab(product)}
+            <div class="product__media-actions">
+              <button class="media-action" type="button" data-quickview-slug="${escapeHtml(product.slug)}"
+                      aria-label="Quick view: ${escapeHtml(product.name)}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.6" aria-hidden="true">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              <button class="media-action" type="button" data-share-slug="${escapeHtml(product.slug)}"
+                      aria-label="Share link: ${escapeHtml(product.name)}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.6" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+                  <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
           <div class="cat">${escapeHtml(product.category)}</div>
           <h3 class="product__name"><a href="${escapeHtml(detail)}">${escapeHtml(product.name)}</a></h3>
           ${product.description
@@ -506,16 +525,6 @@ const Store = (() => {
                ${product.in_stock ? '' : 'aria-disabled="true"'}>
               <span class="btn__label">${product.in_stock ? highlightWhatsApp('Buy on WhatsApp') : 'Sold out'}</span>
             </a>
-            <div class="product__actions-row">
-              <button class="quickview-btn" type="button" data-quickview-slug="${escapeHtml(product.slug)}"
-                      aria-label="Quick view: ${escapeHtml(product.name)}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.6" aria-hidden="true">
-                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-              ${shareButton(product, 'share--row')}
-            </div>
           </div>
         </article>
       </li>`;

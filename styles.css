@@ -2756,3 +2756,58 @@ body.quickview-open {
   .product-detail__actions .btn { flex: 1 1 auto; }
   .product-detail__actions .share { flex: 0 0 48px; }
 }
+
+/* ==========================================================================
+   Card media actions (2026-12-21)
+
+   Quick view and Share used to be two circular text buttons under Buy - the
+   busiest corner of a card, for the least-used actions. They now sit on the
+   photograph with the save heart, frosted like it, and the buy button stands
+   alone. The whole card is still a link to the product.
+   ========================================================================== */
+.product__media {
+  position: relative;
+}
+
+.product__media-actions {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.media-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(251, 248, 253, 0.92);
+  box-shadow: 0 2px 8px rgba(46, 38, 56, 0.18);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, color 0.15s ease;
+}
+
+.media-action:hover {
+  color: var(--ink-accent);
+  transform: scale(1.08);
+}
+
+.media-action:active {
+  transform: scale(0.94);
+}
+
+.media-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.media-action.share--done {
+  color: var(--accent);
+}
