@@ -34,6 +34,27 @@ function sortForSubmit(items, id, editing) {
   return id ? editing : nextSort(items);
 }
 
+/** Rebuilds the category selector from the catalog, keeping the selection. */
+function fillCategoryOptions() {
+  if (!Catalog.isReady()) return;
+  const select = $('#f-category');
+  const current = select.value;
+  const categories = [...new Set(Catalog.listProducts().map((p) => p.category || 'General'))];
+  if (!categories.includes('General')) categories.unshift('General');
+  categories.sort((a, b) => a.localeCompare(b));
+  select.innerHTML = categories
+    .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+    .join('');
+  if (current && categories.includes(current)) select.value = current;
+}
+
+/** The chosen category, or the one typed into the "new category" box. */
+function selectedCategory() {
+  const box = $('#f-category-new');
+  const typed = box.hidden ? '' : box.value.trim();
+  return typed || $('#f-category').value || 'General';
+}
+
 function escapeHtml(value) {
 
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -188,6 +209,8 @@ function refresh() {
 
   updateDraftNote();
 
+  fillCategoryOptions();
+
 }
 
 
@@ -228,6 +251,8 @@ function resetForm() {
 
   editingSort = 0;
 
+  $('#f-category-new').hidden = true;
+
   $('#form-title').textContent = 'Add a product';
 
   $('#submit-btn').textContent = 'Add product';
@@ -264,7 +289,7 @@ $('#product-form').addEventListener('submit', async (event) => {
     details: $('#f-details').value,
     specs: $('#f-specs').value,
     options: $('#f-options').value,
-    category: $('#f-category').value,
+    category: selectedCategory(),
 
     price_cents: priceCents,
 
@@ -348,6 +373,17 @@ $('#product-form').addEventListener('submit', async (event) => {
 
 
 $('#cancel-btn').addEventListener('click', resetForm);
+
+// Rarely needed: reveal an empty box to type a category that does not exist yet.
+$('#add-category').addEventListener('click', () => {
+
+  const box = $('#f-category-new');
+
+  box.hidden = !box.hidden;
+
+  if (!box.hidden) box.focus();
+
+});
 
 
 
@@ -683,7 +719,7 @@ $('#product-list').addEventListener('click', async (event) => {
       return parts.join(' | ');
     })
     .join('\n');
-  $('#f-category').value = product.category;
+  $('#f-category').value = product.category || 'General';
 
   $('#f-price').value = (product.price_cents / 100).toFixed(2);
 

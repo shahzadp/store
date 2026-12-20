@@ -15,7 +15,7 @@
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#6B4B8F">
 <link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=82">
+<link rel="stylesheet" href="./admin.css?v=83">
 </head>
 <body>
 
@@ -87,7 +87,11 @@
 
           <div class="field">
             <label for="f-category">Category</label>
-            <input id="f-category" name="category" placeholder="Kitchen">
+            <div class="field-inline">
+              <select id="f-category" name="category"></select>
+              <button class="btn btn-ghost btn-icon" type="button" id="add-category" aria-label="Add a new category" title="Add a new category">+</button>
+            </div>
+            <input id="f-category-new" type="text" maxlength="60" placeholder="New category name" hidden>
           </div>
 
           <div class="field field--wide">
@@ -310,11 +314,11 @@
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=82"></script>
-<script src="./supabase-config.js?v=82"></script>
-<script src="./db.js?v=82"></script>
-<script src="./common.js?v=82"></script>
-<script src="./search.js?v=82"></script>
-<script src="./admin.js?v=82"></script>
+<script src="./vendor/sql-wasm.js?v=83"></script>
+<script src="./supabase-config.js?v=83"></script>
+<script src="./db.js?v=83"></script>
+<script src="./common.js?v=83"></script>
+<script src="./search.js?v=83"></script>
+<script src="./admin.js?v=83"></script>
 </body>
 </html>

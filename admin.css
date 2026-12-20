@@ -152,6 +152,7 @@ input[type='password'],
 input[type='email'],
 input[type='search'],
 input:not([type]),
+select,
 textarea {
   width: 100%;
   min-height: 48px;
@@ -191,6 +192,16 @@ textarea:focus-visible {
 
 .field { min-width: 0; }
 .field--wide { grid-column: 1 / -1; }
+
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-inline select { flex: 1; min-width: 0; }
+
+#f-category-new { margin-top: 8px; }
 
 .checkbox {
   display: flex;
