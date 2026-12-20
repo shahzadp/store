@@ -74,11 +74,10 @@ const Store = (() => {
    * The WhatsApp order message for one product.
    *
    * `selections` is an optional array of `{ label, on, desc, price_cents }`
-   * add-ons (e.g. a cold drink). Every add-on is stated either way — "Cold
-   * drink (500ml): yes" or "Cold drink (500ml): no" — so an unmarked option is
-   * an explicit answer rather than a silence the shop has to interpret. A
-   * surcharge, when there is one, is stated on that same line and NOT folded
-   * into the price above: the page price never changes with a choice.
+   * add-ons (e.g. a cold drink). Only chosen add-ons are named: an untouched
+   * option is silence, not a "no" the shopkeeper has to read past. A chosen
+   * surcharge is stated on that line ("(+ Rs 100)"); the price shown on the
+   * page stays the base price, while the buy button shows the running total.
    */
   function productLink(product, selections) {
     const lines = [
@@ -91,11 +90,11 @@ const Store = (() => {
     // Only ask about the detail if there is any, and keep it to one extra line.
     if (product.description) lines.push(product.description);
 
+    // Only chosen add-ons are named - an untouched option is silence.
     for (const { label, on, desc, price_cents } of selections || []) {
-      if (!label) continue;
+      if (!label || !on) continue;
       const name = desc ? `${label} (${desc})` : label;
-      if (on && price_cents > 0) lines.push(`${name}: yes (+ ${formatPrice(price_cents)})`);
-      else lines.push(`${name}: ${on ? 'yes' : 'no'}`);
+      lines.push(price_cents > 0 ? `${name}: yes (+ ${formatPrice(price_cents)})` : `${name}: yes`);
     }
 
     lines.push('', 'Is it available?');

@@ -247,7 +247,7 @@ function render(product) {
           <div class="product-detail__actions">
             <a class="btn btn-solid" id="buy-link" href="${Store.escapeHtml(Store.productLink(product))}"
                target="_blank" rel="noopener" ${product.in_stock ? '' : 'aria-disabled="true"'}>
-              <span class="btn__label">${product.in_stock ? Store.highlightWhatsApp('Buy on WhatsApp') : 'Sold out'}</span>
+              <span class="btn__label">${product.in_stock ? Store.highlightWhatsApp('Buy on WhatsApp') : 'Sold out'}</span><span class="btn__total" id="buy-total" hidden></span>
             </a>
             ${Store.shareButton(product, 'share--lg')}
           </div>
@@ -344,12 +344,14 @@ function wireBuyBar(product) {
 }
 
 /**
- * Keeps the buy link's WhatsApp message in step with the add-ons. Every option
- * is stated either way ("Cold drink (500ml): yes"/"no"), so an unticked box is
- * an explicit answer rather than a silence; a chosen surcharge is stated on the
- * line as "(+ Rs 100)". The link stays a real anchor whose href is merely
- * updated, so middle-click and copy-link still behave. The sticky buy bar's
- * link is kept in step too — it is the same action in a smaller box.
+ * Keeps the buy link's WhatsApp message and its running total in step with
+ * the add-ons. Only chosen options are named in the message; a chosen
+ * surcharge is stated on its line. The button shows the total (base price plus
+ * every ticked add-on) so the extra rupees are visible without adding them up
+ * from the message - the price on the page stays the base price. The link
+ * stays a real anchor whose href is merely updated, so middle-click and
+ * copy-link still behave. The sticky buy bar's price and link are kept in step
+ * too - it is the same action in a smaller box.
  */
 function wireOptions(product) {
   const box = view.querySelector('.product-options');
@@ -357,6 +359,7 @@ function wireOptions(product) {
   if (!box || !link) return;
 
   const barLink = document.getElementById('buybar-link');
+  const totalLabel = document.getElementById('buy-total');
 
   const sync = () => {
     const selections = [...box.querySelectorAll('input[data-option-key]')].map((input) => ({
@@ -367,6 +370,17 @@ function wireOptions(product) {
     }));
     link.href = Store.productLink(product, selections);
     if (barLink) barLink.href = link.href;
+
+    if (!product.in_stock) return;
+
+    const extra = selections.reduce((sum, s) => (s.on ? sum + s.price_cents : sum), 0);
+    const total = Number(product.price_cents) + extra;
+    if (totalLabel) {
+      totalLabel.textContent = extra > 0 ? ` · ${Store.formatPrice(total)}` : '';
+      totalLabel.hidden = extra === 0;
+    }
+    const barPrice = document.getElementById('buybar-price');
+    if (barPrice) barPrice.textContent = Store.formatPrice(total);
   };
 
   box.addEventListener('change', sync);
