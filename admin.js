@@ -581,7 +581,7 @@ $('#collection-list').addEventListener('click', (event) => {
 
 
 
-$('#product-list').addEventListener('click', (event) => {
+$('#product-list').addEventListener('click', async (event) => {
 
   const moveBtn = event.target.closest('[data-move]');
 
@@ -609,13 +609,48 @@ $('#product-list').addEventListener('click', (event) => {
 
     const name = event.target.closest('.row').querySelector('.row__name').textContent;
 
-    if (!confirm(`Delete "${name}"? This only affects your local copy until you publish.`)) return;
+    if (!confirm(`Delete "${name}"? It disappears from the live site too.`)) return;
 
     Catalog.deleteProduct(id);
 
-    status('Deleted', 'ok');
-
     refresh();
+
+    indexNote();
+
+    // Deleting changes the catalog the index was built from: rebuild it and
+    // republish so the live site and the app see the removal at once. An
+    // empty catalog is never published - the storefront cannot render one.
+    if (!Catalog.listProducts().length) {
+
+      status('Deleted. The catalog is empty now - add a product before it can be published.');
+
+      return;
+
+    }
+
+    try {
+
+      status('Building search index…');
+
+      await buildIndex();
+
+      status('Publishing catalog…');
+
+      await Cloud.publish(Catalog.toSql(), Catalog.toJson());
+
+      Catalog.clearDraft();
+
+      updateDraftNote();
+
+      loadHistory();
+
+      status('Deleted, index rebuilt and catalog published', 'ok');
+
+    } catch (err) {
+
+      status(`Deleted, but ${err.message}`, 'err');
+
+    }
 
     return;
 
