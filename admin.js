@@ -240,7 +240,7 @@ function resetForm() {
 
 
 
-$('#product-form').addEventListener('submit', (event) => {
+$('#product-form').addEventListener('submit', async (event) => {
 
   event.preventDefault();
 
@@ -298,11 +298,50 @@ $('#product-form').addEventListener('submit', (event) => {
 
 
 
-  status(id ? 'Saved' : 'Product added', 'ok');
+  const isNew = !id;
 
   resetForm();
 
   refresh();
+
+  indexNote();
+
+  // Adding or editing a product changes the text that search matches, so the
+  // index is rebuilt here instead of waiting for the manual button. A brand
+  // new product is then published straight away - but only if the index
+  // succeeded: publishing without the new vector breaks search site-wide
+  // (see MEMORY.md).
+  try {
+
+    status('Building search index…');
+
+    await buildIndex();
+
+    if (isNew) {
+
+      status('Publishing catalog…');
+
+      await Cloud.publish(Catalog.toSql(), Catalog.toJson());
+
+      Catalog.clearDraft();
+
+      updateDraftNote();
+
+      loadHistory();
+
+      status('Product added, index rebuilt and catalog published', 'ok');
+
+    } else {
+
+      status('Saved and search index rebuilt', 'ok');
+
+    }
+
+  } catch (err) {
+
+    status(`Saved, but ${err.message}`, 'err');
+
+  }
 
 });
 
@@ -739,46 +778,69 @@ function indexNote() {
   }
 }
 
-$('#build-index').addEventListener('click', async () => {
-  const button = $('#build-index');
+/** Embeds every product and stores the vectors. Throws on failure. */
+async function buildIndex() {
+
   const out = $('#index-status');
+
   const products = Catalog.listProducts();
 
-  if (!products.length) {
-    out.textContent = 'No products to index.';
-    out.className = 'status err';
-    return;
-  }
+  if (!products.length) throw new Error('No products to index.');
 
-  button.disabled = true;
   out.className = 'status';
 
-  const texts = products.map(
-    (p) => `${p.name}. ${p.category}. ${p.description || ''}`.trim(),
-  );
+  const texts = products.map((p) => `${p.name}. ${p.category}. ${p.description || ''}`.trim());
+
+  out.textContent = 'Loading engine (one time)';
+
+  const vectors = await Search.embed(texts, (message) => {
+
+    if (message) out.textContent = `${message}…`;
+
+  });
+
+  out.textContent = `Embedding ${products.length} products…`;
+
+  Catalog.replaceVectors(products.map((p, i) => ({ slug: p.slug, vector: vectors[i] })));
+
+  out.textContent = `Indexed ${products.length} products.`;
+
+  out.className = 'status ok';
+
+  indexNote();
+
+  updateDraftNote();
+
+  return products.length;
+
+}
+
+$('#build-index').addEventListener('click', async () => {
+
+  const button = $('#build-index');
+
+  const out = $('#index-status');
+
+  button.disabled = true;
 
   try {
-    out.textContent = 'Loading engine (one time)';
-    const vectors = await Search.embed(texts, (message) => {
-      if (message) out.textContent = `${message}…`;
-    });
 
-    out.textContent = `Embedding ${products.length} products…`;
-    Catalog.replaceVectors(
-      products.map((p, i) => ({ slug: p.slug, vector: vectors[i] })),
-    );
+    await buildIndex();
 
-    out.textContent = `Indexed ${products.length} products.`;
-    out.className = 'status ok';
-    indexNote();
-    updateDraftNote();
   } catch (err) {
+
     console.error(err);
+
     out.textContent = `Could not build index: ${err.message}`;
+
     out.className = 'status err';
+
   } finally {
+
     button.disabled = false;
+
   }
+
 });
 
 $('#refresh').addEventListener('click', () => {
