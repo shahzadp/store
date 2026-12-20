@@ -147,21 +147,59 @@ a:hover {
   color: var(--ink-accent);
 }
 
-/* Category and vendor on the product page: both isolate the shop. */
+/* Category and vendor on the product page: both isolate the shop, and they
+   are shaped differently on purpose - a filled pill for the category, an
+   outlined one with a marker for the vendor - so the two never blur together. */
+.cat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .cat__link {
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   text-decoration: none;
-  border-bottom: 1px solid transparent;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  transition: opacity 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 
-.cat__link:hover,
+.cat__link--category {
+  background: var(--accent);
+  color: var(--surface-light);
+}
+
+.cat__link--vendor {
+  background: transparent;
+  color: var(--ink-accent);
+  border-color: var(--line);
+}
+
+/* A small diamond marks the vendor, so the pill reads differently even in
+   monochrome or to someone who cannot tell the two tints apart. */
+.cat__link--vendor::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+
+.cat__link:hover { opacity: 0.8; }
+
 .cat__link:focus-visible {
-  border-bottom-color: currentColor;
-}
-
-.cat__dot {
-  margin: 0 6px;
-  opacity: 0.6;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* The vendor pill row sits right under the category row. */
