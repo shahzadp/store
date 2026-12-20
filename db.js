@@ -942,6 +942,22 @@ function withRefundPolicy(text) {
     return true;
   }
 
+  /**
+   * Clears a vendor from every product that uses it, so removing a vendor
+   * never deletes the products. Returns how many were changed.
+   */
+  function clearVendor(vendor) {
+
+    const rows = all('SELECT id FROM products WHERE vendor = ?', [vendor]);
+
+    rows.forEach((row) => run('UPDATE products SET vendor = ? WHERE id = ?', ['', row.id]));
+
+    if (rows.length) saveDraft();
+
+    return rows.length;
+
+  }
+
   return {
     init,
     isReady,
@@ -960,6 +976,7 @@ function withRefundPolicy(text) {
     createCollection,
     updateCollection,
     deleteCollection,
+    clearVendor,
     moveCollection,
     getVectors,
     indexIsComplete,

@@ -423,6 +423,26 @@ $('#add-vendor').addEventListener('click', () => {
 
 });
 
+// Removing a vendor clears it from every product that uses it - the products
+// themselves are never deleted.
+$('#remove-vendor').addEventListener('click', () => {
+
+  const vendor = $('#f-vendor').value;
+
+  if (!vendor) { status('Choose a vendor to remove first', 'err'); return; }
+
+  const count = Catalog.listProducts().filter((p) => p.vendor === vendor).length;
+
+  if (!confirm(`Remove "${vendor}" from ${count} product(s)? They will show "No vendor".`)) return;
+
+  Catalog.clearVendor(vendor);
+
+  refresh();
+
+  status('Vendor removed', 'ok');
+
+});
+
 
 
 /* ------------------------------------------------------------ collections */
