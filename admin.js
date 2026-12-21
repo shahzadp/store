@@ -1393,7 +1393,7 @@ function fillVendorForm(vendor) {
 
   $('#v-cancel').hidden = false;
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('#vendor-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 }
 

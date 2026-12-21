@@ -23,7 +23,19 @@ function visibleProducts() {
   }
 
   const sorter = SORTERS[activeSort];
-  return sorter ? filtered.sort(sorter) : filtered;
+  const sorted = sorter ? filtered.sort(sorter) : filtered;
+
+  // Hearted vendors first, in the default order only: an explicit sort is
+  // the shopper's choice.
+  if (activeSort !== 'featured') return sorted;
+
+  const hearted = new Set(Store.savedVendorNames());
+  if (!hearted.size) return sorted;
+
+  return [
+    ...sorted.filter((p) => hearted.has(p.vendor)),
+    ...sorted.filter((p) => !hearted.has(p.vendor)),
+  ];
 }
 
 function render() {

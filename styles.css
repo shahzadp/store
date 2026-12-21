@@ -2973,3 +2973,53 @@ body.quickview-open {
     font-size: 20px;
   }
 }
+
+/* ==========================================================================
+   Vendor heart (2026-12-21)
+
+   Same shape as the save heart on cards, on the vendor's trust card. Filled
+   when hearted; the products of hearted vendors sort first in the shop.
+   ========================================================================== */
+.vendor-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vendor-card__top .vendor-card__name { margin-bottom: 0; }
+
+.vendor-heart {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: var(--hairline);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.vendor-heart:hover {
+  color: var(--ink-accent);
+  border-color: var(--ink-accent);
+}
+
+.vendor-heart:active { transform: scale(0.94); }
+
+.vendor-heart:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.vendor-heart--on {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.vendor-heart--on svg { fill: var(--accent); }

@@ -50,10 +50,25 @@ async function start() {
     ? `<a class="btn btn-solid" href="https://wa.me/${encodeURIComponent(vendor.whatsapp)}" target="_blank" rel="noopener">Contact on WhatsApp</a>`
     : '';
 
+  const hearted = Store.isVendorSaved(name);
+
+  const heart = `
+    <button class="vendor-heart${hearted ? ' vendor-heart--on' : ''}" type="button"
+            data-vendor-heart="${Store.escapeHtml(name)}" aria-pressed="${hearted}"
+            aria-label="${hearted ? 'Stop showing this seller first' : 'Show this seller first'}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20.3s-7.2-4.6-9.5-9.2A5.4 5.4 0 0 1 12 6.3a5.4 5.4 0 0 1 9.5 4.8C19.2 15.7 12 20.3 12 20.3Z"></path>
+      </svg>
+    </button>`;
+
   card.innerHTML = `
     ${media}
     <div class="vendor-card__body">
-      <h1 class="vendor-card__name">${Store.escapeHtml(name)}</h1>
+      <div class="vendor-card__top">
+        <h1 class="vendor-card__name">${Store.escapeHtml(name)}</h1>
+        ${heart}
+      </div>
       <div class="vendor-card__meta">${Store.escapeHtml(stats)}</div>
       ${vendor && vendor.description ? `<p class="vendor-card__desc">${Store.escapeHtml(vendor.description)}</p>` : ''}
       ${whatsapp}
@@ -72,6 +87,23 @@ start().catch((err) => {
   const card = document.getElementById('vendor-card');
   card.setAttribute('aria-busy', 'false');
   card.innerHTML = `<p class="catalog-status">Catalog unavailable: ${Store.escapeHtml(err.message)}</p>`;
+});
+
+// The vendor heart is per browser: hearted vendors' products sort first.
+document.addEventListener('click', (event) => {
+
+  const button = event.target.closest('[data-vendor-heart]');
+
+  if (!button) return;
+
+  const on = Store.toggleSavedVendor(button.dataset.vendorHeart);
+
+  button.classList.toggle('vendor-heart--on', on);
+
+  button.setAttribute('aria-pressed', String(on));
+
+  button.setAttribute('aria-label', on ? 'Stop showing this seller first' : 'Show this seller first');
+
 });
 
 initDrawer();

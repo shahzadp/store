@@ -289,6 +289,28 @@ const Store = (() => {
     return savedList().map((slug) => bySlug.get(slug)).filter(Boolean);
   }
 
+  /* --- hearted vendors: their products sort first, per browser ---------- */
+
+  const SAVED_VENDORS_KEY = 'alexstore.savedVendors.v1';
+
+  function savedVendorNames() {
+    return readSlugList(SAVED_VENDORS_KEY);
+  }
+
+  function isVendorSaved(name) {
+    return savedVendorNames().includes(name);
+  }
+
+  /** Adds or removes the vendor. Newest first. Returns the new state. */
+  function toggleSavedVendor(name) {
+    const list = savedVendorNames();
+    const index = list.indexOf(name);
+    if (index >= 0) list.splice(index, 1);
+    else list.unshift(name);
+    writeSlugList(SAVED_VENDORS_KEY, list);
+    return index < 0;
+  }
+
   /** Records a product view, most-recent first, capped — the home row. */
   function recordProductView(slug) {
     const list = readSlugList(RECENT_KEY).filter((s) => s !== slug);
@@ -601,6 +623,9 @@ const Store = (() => {
     toggleSaved,
     clearSaved,
     savedProducts,
+    savedVendorNames,
+    isVendorSaved,
+    toggleSavedVendor,
     recordProductView,
     recentlyViewedProducts,
     saveFab,
