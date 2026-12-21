@@ -15,7 +15,7 @@
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#6B4B8F">
 <link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=102">
+<link rel="stylesheet" href="./admin.css?v=103">
 </head>
 <body>
 
@@ -24,6 +24,7 @@
     <h1>Catalog of Alex Store</h1>
     <div class="bar__actions">
       <button class="bar__publish" type="button" id="cloud-publish">Publish</button>
+      <span class="draft-note" id="draft-note" hidden></span>
       <span id="admin-version" class="bar__version"></span>
       <span id="status" class="status" role="status" aria-live="polite"></span>
     </div>
@@ -67,7 +68,6 @@
     <!-- Products: the daily work -->
     <section class="card" id="products-card">
       <h2 id="form-title">Add a product</h2>
-      <p class="draft-note" id="draft-note"></p>
       <form id="product-form" autocomplete="off">
         <input type="hidden" id="f-id" name="id">
 
@@ -80,7 +80,6 @@
           <div class="field">
             <label for="f-price">Price (PKR)</label>
             <input id="f-price" name="price" type="text" inputmode="decimal" required placeholder="7800">
-            <small><code>7800</code> = Rs 7,800.</small>
           </div>
 
           <div class="field field--wide">
@@ -111,12 +110,15 @@
 
           <div class="field field--wide">
             <label for="f-image">Image</label>
-            <input id="f-image" name="image_url" placeholder="Paste an image URL, or upload one below">
-            <div class="upload-row">
+            <div class="field-inline">
+              <input id="f-image" name="image_url" placeholder="Paste an image URL">
               <input id="f-image-file" type="file" accept="image/*" class="file-input">
-              <label for="f-image-file" class="btn btn-ghost">Upload image</label>
-              <span id="upload-status" class="status" role="status" aria-live="polite"></span>
+              <label for="f-image-file" class="btn btn-ghost btn-icon" title="Upload image">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+                <span class="sr-only">Upload image</span>
+              </label>
             </div>
+            <span id="upload-status" class="status" role="status" aria-live="polite"></span>
             <div id="image-preview" class="image-preview" hidden><img alt="Image preview"></div>
           </div>
         </div>
@@ -193,12 +195,15 @@
 
           <div class="field field--wide">
             <label for="c-image">Image</label>
-            <input id="c-image" name="image_url" placeholder="Paste an image URL, or upload one below">
-            <div class="upload-row">
+            <div class="field-inline">
+              <input id="c-image" name="image_url" placeholder="Paste an image URL">
               <input id="c-image-file" type="file" accept="image/*" class="file-input">
-              <label for="c-image-file" class="btn btn-ghost">Upload image</label>
-              <span id="c-upload-status" class="status" role="status" aria-live="polite"></span>
+              <label for="c-image-file" class="btn btn-ghost btn-icon" title="Upload image">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+                <span class="sr-only">Upload image</span>
+              </label>
             </div>
+            <span id="c-upload-status" class="status" role="status" aria-live="polite"></span>
             <div id="c-image-preview" class="image-preview" hidden><img alt="Image preview"></div>
           </div>
         </div>
@@ -253,12 +258,15 @@
 
           <div class="field field--wide">
             <label for="v-image">Image</label>
-            <input id="v-image" name="image_url" placeholder="Paste an image URL, or upload one below">
-            <div class="upload-row">
+            <div class="field-inline">
+              <input id="v-image" name="image_url" placeholder="Paste an image URL">
               <input id="v-image-file" type="file" accept="image/*" class="file-input">
-              <label for="v-image-file" class="btn btn-ghost">Upload image</label>
-              <span id="v-upload-status" class="status" role="status" aria-live="polite"></span>
+              <label for="v-image-file" class="btn btn-ghost btn-icon" title="Upload image">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+                <span class="sr-only">Upload image</span>
+              </label>
             </div>
+            <span id="v-upload-status" class="status" role="status" aria-live="polite"></span>
             <div id="v-image-preview" class="image-preview" hidden><img alt="Image preview"></div>
           </div>
         </div>
@@ -380,11 +388,11 @@
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=102"></script>
-<script src="./supabase-config.js?v=102"></script>
-<script src="./db.js?v=102"></script>
-<script src="./common.js?v=102"></script>
-<script src="./search.js?v=102"></script>
-<script src="./admin.js?v=102"></script>
+<script src="./vendor/sql-wasm.js?v=103"></script>
+<script src="./supabase-config.js?v=103"></script>
+<script src="./db.js?v=103"></script>
+<script src="./common.js?v=103"></script>
+<script src="./search.js?v=103"></script>
+<script src="./admin.js?v=103"></script>
 </body>
 </html>

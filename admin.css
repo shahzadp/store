@@ -825,3 +825,26 @@ details > summary:hover { color: var(--accent); }
 
 /* The account row is a toolbar inside Advanced, not a hero. */
 #account-card .signedin { padding: 4px 0 8px; }
+/* Screen-reader-only text, for icon-only controls that still need a name. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.field-inline input { flex: 1; min-width: 0; }
+
+/* The draft warning sits in the dark bar now, so it needs light-bar ink. */
+.bar .draft-note {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: #F0A9B4;
+}
