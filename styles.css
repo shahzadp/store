@@ -2952,3 +2952,19 @@ body.quickview-open {
     height: 132px;
   }
 }
+
+/* The seller heading under the trust card: deliberately quieter than the
+   vendor's own name, which is the display-serif h1 inside the card. */
+.section-head .vendor-products-title {
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-body);
+}
+
+@media (min-width: 720px) {
+  .section-head .vendor-products-title {
+    font-size: 20px;
+  }
+}

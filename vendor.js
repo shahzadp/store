@@ -42,11 +42,9 @@ async function start() {
     ? `<img class="vendor-card__img" src="${Store.escapeHtml(vendor.image_url)}" alt="${Store.escapeHtml(name)}">`
     : `<div class="vendor-card__img vendor-card__img--initial" aria-hidden="true">${Store.escapeHtml(name.charAt(0).toUpperCase())}</div>`;
 
-  const categories = [...new Set(products.map((p) => p.category))].sort();
-  const stats = [
-    `${products.length} ${products.length === 1 ? 'product' : 'products'}`,
-    ...categories,
-  ].join(' · ');
+  // No category here: a vendor can sell across categories, and listing them
+  // would turn this card into a taxonomy that has to be maintained.
+  const stats = `${products.length} ${products.length === 1 ? 'product' : 'products'}`;
 
   const whatsapp = vendor && vendor.whatsapp
     ? `<a class="btn btn-solid" href="https://wa.me/${encodeURIComponent(vendor.whatsapp)}" target="_blank" rel="noopener">Contact on WhatsApp</a>`

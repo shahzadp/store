@@ -1312,14 +1312,25 @@ function renderVendors() {
 
   const list = $('#vendor-list');
 
-  const vendors = Catalog.listVendors();
+  // A vendor exists as soon as a product names one; the profile is optional.
+  const byName = new Map();
+
+  Catalog.listVendors().forEach((v) => byName.set(v.name, { ...v, products: 0 }));
+
+  Catalog.listProducts().forEach((p) => {
+    const name = p.vendor || '';
+    if (!name) return;
+    if (!byName.has(name)) {
+      byName.set(name, { id: null, name, description: '', image_url: null, whatsapp: '', sort_order: 0, products: 0 });
+    }
+    byName.get(name).products += 1;
+  });
+
+  const vendors = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 
   if (!vendors.length) {
-
-    list.innerHTML = '<p class="muted">No vendor profiles yet. Add the first one above.</p>';
-
+    list.innerHTML = '<p class="muted">No vendors yet. Tag a product with one, or add a profile above.</p>';
     return;
-
   }
 
   list.innerHTML = vendors
@@ -1327,17 +1338,22 @@ function renderVendors() {
       const thumb = v.image_url
         ? `<img class="row__thumb" src="${escapeHtml(v.image_url)}" alt="">`
         : '<div class="row__thumb" aria-hidden="true" style="display:grid;place-items:center">🏪</div>';
+      const meta = [
+        v.whatsapp ? '+' + v.whatsapp : '',
+        `${v.products} ${v.products === 1 ? 'product' : 'products'}`,
+        v.id ? '' : 'no profile yet',
+      ].filter(Boolean).join(' · ');
       return `
-        <div class="row" data-vid="${v.id}">
+        <div class="row">
           ${thumb}
           <div class="row__main">
             <div class="row__name">${escapeHtml(v.name)}</div>
             ${v.description ? `<div class="row__desc">${escapeHtml(v.description)}</div>` : ''}
-            <div class="row__meta">${v.whatsapp ? '+' + escapeHtml(v.whatsapp) + ' · ' : ''}sort ${v.sort_order}</div>
+            <div class="row__meta">${escapeHtml(meta)}</div>
           </div>
           <div class="row__actions">
-            <button class="btn btn-ghost" type="button" data-vedit="${v.id}">Edit</button>
-            <button class="btn btn-danger" type="button" data-vdelete="${v.id}">Delete</button>
+            <button class="btn btn-ghost" type="button" data-vedit="${v.id || ''}" data-vname="${escapeHtml(v.name)}">${v.id ? 'Edit' : 'Add profile'}</button>
+            ${v.id ? `<button class="btn btn-danger" type="button" data-vdelete="${v.id}">Delete</button>` : ''}
           </div>
         </div>`;
     })
@@ -1423,19 +1439,19 @@ $('#v-cancel').addEventListener('click', resetVendorForm);
 
 $('#vendor-list').addEventListener('click', (event) => {
 
-  const editId = event.target.dataset.vedit;
+  const editBtn = event.target.closest('[data-vedit]');
 
-  const deleteId = event.target.dataset.vdelete;
+  const deleteBtn = event.target.closest('[data-vdelete]');
 
-  if (!editId && !deleteId) return;
+  if (!editBtn && !deleteBtn) return;
 
-  const id = Number(editId || deleteId);
+  if (deleteBtn) {
 
-  const vendor = Catalog.listVendors().find((v) => v.id === id);
+    const id = Number(deleteBtn.dataset.vdelete);
 
-  if (!vendor) return;
+    const vendor = Catalog.listVendors().find((v) => v.id === id);
 
-  if (deleteId) {
+    if (!vendor) return;
 
     if (!confirm(`Delete the profile for "${vendor.name}"? Products tagged with it keep the name and still show under it.`)) return;
 
@@ -1451,7 +1467,28 @@ $('#vendor-list').addEventListener('click', (event) => {
 
   }
 
-  fillVendorForm(vendor);
+  const id = editBtn.dataset.vedit;
+
+  if (id) {
+
+    const vendor = Catalog.listVendors().find((v) => v.id === Number(id));
+
+    if (vendor) fillVendorForm(vendor);
+
+    return;
+
+  }
+
+  // No profile yet: start one prefilled with the name the products use.
+  resetVendorForm();
+
+  $('#v-name').value = editBtn.dataset.vname;
+
+  $('#v-title').textContent = `Add a profile for "${editBtn.dataset.vname}"`;
+
+  $('#v-cancel').hidden = false;
+
+  $('#v-description').focus();
 
 });
 
