@@ -729,3 +729,12 @@ details > summary:hover { color: var(--accent); }
   font-weight: 400;
   margin-left: 4px;
 }
+
+/* The bar's links are tabs: one panel at a time. */
+[hidden] { display: none !important; }
+
+.bar__nav button[aria-current='true'] {
+  background: #EEE8F4;
+  border-color: #EEE8F4;
+  color: var(--ink);
+}

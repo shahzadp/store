@@ -1147,6 +1147,7 @@ function renderCloud() {
   $('#editor').hidden = !signedIn;
   $('#cloud-card').hidden = signedIn;
   $('#admin-nav').hidden = !signedIn;
+  if (signedIn) selectPanel('products-card');
   $('#cloud-who').textContent = signedIn ? Cloud.session.email : '';
   if (signedIn) loadHistory();
   else $('#cloud-history').innerHTML = '<p class="muted">Loading…</p>';
@@ -1444,20 +1445,38 @@ $('#vendor-form').addEventListener('submit', (event) => {
 
 $('#v-cancel').addEventListener('click', resetVendorForm);
 
-// Jump links in the sticky bar: open the section if it is folded, then scroll.
+// The bar's links are tabs now: one section at a time, so the page stays
+// short no matter how much the catalog grows.
+const ADMIN_PANELS = ['products-card', 'collections-card', 'vendors-card', 'advanced'];
+
+function selectPanel(id) {
+
+  ADMIN_PANELS.forEach((key) => {
+
+    const panel = document.getElementById(key);
+
+    panel.hidden = key !== id;
+
+    // A folded section is pointless once it is the only thing on screen.
+    if (key === id && panel.tagName === 'DETAILS') panel.open = true;
+
+  });
+
+  document.querySelectorAll('#admin-nav [data-jump]').forEach((button) => {
+
+    button.setAttribute('aria-current', String(button.dataset.jump === id));
+
+  });
+
+  window.scrollTo({ top: 0 });
+
+}
+
 $('#admin-nav').addEventListener('click', (event) => {
 
   const button = event.target.closest('[data-jump]');
 
-  if (!button) return;
-
-  const target = document.getElementById(button.dataset.jump);
-
-  if (!target) return;
-
-  if (target.tagName === 'DETAILS') target.open = true;
-
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (button) selectPanel(button.dataset.jump);
 
 });
 
