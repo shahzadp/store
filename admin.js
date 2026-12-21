@@ -282,9 +282,9 @@ function resetForm() {
 
   $('#f-vendor-new').hidden = true;
 
-  $('#form-title').textContent = 'Add a product';
+  $('#form-title').textContent = 'Add Product';
 
-  $('#submit-btn').textContent = 'Add product';
+  $('#submit-btn').textContent = 'Add Product';
 
   $('#cancel-btn').hidden = true;
 
@@ -527,9 +527,9 @@ function resetCollectionForm() {
 
   editingCollectionSort = 0;
 
-  $('#c-title').textContent = 'Add a collection';
+  $('#c-title').textContent = 'Add Collection';
 
-  $('#c-submit').textContent = 'Add collection';
+  $('#c-submit').textContent = 'Add Collection';
 
   $('#c-cancel').hidden = true;
 
@@ -671,7 +671,7 @@ $('#collection-list').addEventListener('click', (event) => {
 
   $('#c-cancel').hidden = false;
 
-  $('#collection-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
 });
 
@@ -808,7 +808,7 @@ $('#product-list').addEventListener('click', async (event) => {
   $('#cancel-btn').hidden = false;
 
   // Straight to the form being edited, not the top of the page.
-  $('#product-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
 });
 
@@ -1403,9 +1403,9 @@ function resetVendorForm() {
 
   $('#v-id').value = '';
 
-  $('#v-title').textContent = 'Add a vendor';
+  $('#v-title').textContent = 'Add Vendor';
 
-  $('#v-submit').textContent = 'Add vendor';
+  $('#v-submit').textContent = 'Add Vendor';
 
   $('#v-cancel').hidden = true;
 
@@ -1429,7 +1429,7 @@ function fillVendorForm(vendor) {
 
   $('#v-cancel').hidden = false;
 
-  $('#vendor-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
 }
 

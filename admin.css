@@ -769,12 +769,6 @@ details > summary:hover { color: var(--accent); }
    and short fields paired two-up so a whole edit fits without a long scroll.
    The sticky bar is accounted for when something scrolls into view.
    ========================================================================== */
-#product-form,
-#collection-form,
-#vendor-form {
-  scroll-margin-top: 120px;
-}
-
 @media (max-width: 560px) {
   .wrap { padding: 10px 10px 44px; gap: 12px; }
 

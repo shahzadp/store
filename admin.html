@@ -15,7 +15,7 @@
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#6B4B8F">
 <link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=103">
+<link rel="stylesheet" href="./admin.css?v=104">
 </head>
 <body>
 
@@ -67,7 +67,7 @@
 
     <!-- Products: the daily work -->
     <section class="card" id="products-card">
-      <h2 id="form-title">Add a product</h2>
+      <h2 id="form-title">Add Product</h2>
       <form id="product-form" autocomplete="off">
         <input type="hidden" id="f-id" name="id">
 
@@ -163,7 +163,7 @@
         </details>
 
         <div class="form-actions">
-          <button class="btn btn-solid" type="submit" id="submit-btn">Add product</button>
+          <button class="btn btn-solid" type="submit" id="submit-btn">Add Product</button>
           <button class="btn btn-ghost" type="button" id="cancel-btn" hidden>Cancel edit</button>
         </div>
       </form>
@@ -174,11 +174,7 @@
 
     <!-- Collections -->
     <section class="card" id="collections-card">
-      <h2 id="c-title">Add a collection</h2>
-      <p class="muted">
-        Collections are editorial, not for sale. They are independent of the
-        product catalog — no price, no stock, and nothing links between them.
-      </p>
+      <h2 id="c-title">Add Collection</h2>
       <form id="collection-form" autocomplete="off">
         <input type="hidden" id="c-id" name="id">
 
@@ -220,7 +216,7 @@
         </details>
 
         <div class="form-actions">
-          <button class="btn btn-solid" type="submit" id="c-submit">Add collection</button>
+          <button class="btn btn-solid" type="submit" id="c-submit">Add Collection</button>
           <button class="btn btn-ghost" type="button" id="c-cancel" hidden>Cancel edit</button>
         </div>
       </form>
@@ -234,7 +230,7 @@
 
     <!-- Vendors -->
     <section class="card" id="vendors-card">
-      <h2 id="v-title">Add a vendor</h2>
+      <h2 id="v-title">Add Vendor</h2>
       <form id="vendor-form" autocomplete="off">
         <input type="hidden" id="v-id" name="id">
 
@@ -272,7 +268,7 @@
         </div>
 
         <div class="form-actions">
-          <button class="btn btn-solid" type="submit" id="v-submit">Add vendor</button>
+          <button class="btn btn-solid" type="submit" id="v-submit">Add Vendor</button>
           <button class="btn btn-ghost" type="button" id="v-cancel" hidden>Cancel edit</button>
         </div>
       </form>
@@ -388,11 +384,11 @@
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=103"></script>
-<script src="./supabase-config.js?v=103"></script>
-<script src="./db.js?v=103"></script>
-<script src="./common.js?v=103"></script>
-<script src="./search.js?v=103"></script>
-<script src="./admin.js?v=103"></script>
+<script src="./vendor/sql-wasm.js?v=104"></script>
+<script src="./supabase-config.js?v=104"></script>
+<script src="./db.js?v=104"></script>
+<script src="./common.js?v=104"></script>
+<script src="./search.js?v=104"></script>
+<script src="./admin.js?v=104"></script>
 </body>
 </html>
