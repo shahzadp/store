@@ -738,3 +738,12 @@ details > summary:hover { color: var(--accent); }
   border-color: #EEE8F4;
   color: var(--ink);
 }
+
+.bar__version {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #CFC4DD;
+  border: 1px solid rgba(238, 232, 244, .25);
+  border-radius: 999px;
+  padding: 2px 8px;
+}

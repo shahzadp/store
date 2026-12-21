@@ -13,6 +13,16 @@
 
 const $ = (sel) => document.querySelector(sel);
 
+// The cache-buster of this very script, shown in the bar so a stale page is
+// obvious at a glance instead of being debugged from symptoms.
+const ADMIN_VERSION = (() => {
+  try {
+    return new URL(document.currentScript.src).searchParams.get('v') || '';
+  } catch (err) {
+    return '';
+  }
+})();
+
 
 
 // Tint is no longer edited in the panel: an existing product or collection
@@ -1252,6 +1262,8 @@ $('#cloud-publish').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
+
+$('#admin-version').textContent = ADMIN_VERSION ? 'v' + ADMIN_VERSION : '';
 
 Cloud.load();
 renderCloud();
