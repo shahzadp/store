@@ -6,12 +6,32 @@
    ========================================================================== */
 
 const list = document.getElementById('saved-products');
+const vendorList = document.getElementById('saved-vendors');
 const empty = document.getElementById('saved-empty');
 const count = document.getElementById('saved-count');
 const clearButton = document.getElementById('saved-clear');
 
 function render() {
   const saved = Store.savedProducts();
+  const vendors = Store.savedVendorNames();
+
+  // Hearted vendors come first and look nothing like a product card: a wide
+  // row with their name in the display face.
+  vendorList.hidden = vendors.length === 0;
+  vendorList.innerHTML = vendors
+    .map(
+      (name) => `
+        <li>
+          <a class="saved-vendor" href="./vendor.html?name=${encodeURIComponent(name)}">
+            <span class="saved-vendor__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>
+            </span>
+            <span class="saved-vendor__name">${Store.escapeHtml(name)}</span>
+            <span class="saved-vendor__hint" aria-hidden="true">View &rarr;</span>
+          </a>
+        </li>`,
+    )
+    .join('');
 
   list.setAttribute('aria-busy', 'false');
   list.innerHTML = saved.map(Store.productCard).join('');

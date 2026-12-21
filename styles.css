@@ -2931,11 +2931,14 @@ body.quickview-open {
 }
 
 .vendor-card__meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  /* Same readable style as the "1 item" count, not mono-uppercase: the
+     vendor's name above it is display serif, so this line is the quiet one. */
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
   margin-bottom: 10px;
 }
 
@@ -3023,3 +3026,69 @@ body.quickview-open {
 }
 
 .vendor-heart--on svg { fill: var(--accent); }
+
+/* ==========================================================================
+   Saved vendors (2026-12-21)
+
+   A hearted vendor appears above the saved products as a wide row with its
+   name in the display face - never as a product card.
+   ========================================================================== */
+.saved-vendors {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.saved-vendor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--section);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.saved-vendor:hover {
+  border-color: var(--ink-accent);
+  background: var(--surface-off-white);
+}
+
+.saved-vendor:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.saved-vendor__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--surface-light);
+  border: 1px solid var(--line);
+  color: var(--ink-accent);
+}
+
+.saved-vendor__name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.15;
+}
+
+.saved-vendor__hint {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
