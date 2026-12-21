@@ -674,3 +674,58 @@ details > summary:hover { color: var(--accent); }
     animation-duration: .01ms !important;
   }
 }
+
+/* ==========================================================================
+   Admin: shorter page, always in reach (2026-12-21)
+
+   The header grows a second row of jump links, and Collections / Vendors fold
+   like Advanced does, so the page is a handful of rows instead of ten meters.
+   ========================================================================== */
+.bar { display: block; }
+
+.bar__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+
+.bar__nav {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bar__nav::-webkit-scrollbar { display: none; }
+
+.bar__nav button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(238, 232, 244, .25);
+  background: transparent;
+  color: #EEE8F4;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bar__nav button:hover { background: rgba(238, 232, 244, .12); }
+
+.bar__nav button:focus-visible {
+  outline: 2px solid #EEE8F4;
+  outline-offset: 2px;
+}
+
+.card--details > .card__body { padding: 0 16px 16px; }
+
+.summary-count {
+  color: var(--ink-muted);
+  font-weight: 400;
+  margin-left: 4px;
+}

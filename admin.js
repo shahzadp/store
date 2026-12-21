@@ -456,6 +456,8 @@ function renderCollections() {
 
   const items = Catalog.listCollections();
 
+  $('#collection-count').textContent = items.length ? String(items.length) : '';
+
 
 
   if (!items.length) {
@@ -1144,6 +1146,7 @@ function renderCloud() {
   // until there is a session.
   $('#editor').hidden = !signedIn;
   $('#cloud-card').hidden = signedIn;
+  $('#admin-nav').hidden = !signedIn;
   $('#cloud-who').textContent = signedIn ? Cloud.session.email : '';
   if (signedIn) loadHistory();
   else $('#cloud-history').innerHTML = '<p class="muted">Loading…</p>';
@@ -1328,6 +1331,8 @@ function renderVendors() {
 
   const vendors = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 
+  $('#vendor-count').textContent = vendors.length ? String(vendors.length) : '';
+
   if (!vendors.length) {
     list.innerHTML = '<p class="muted">No vendors yet. Tag a product with one, or add a profile above.</p>';
     return;
@@ -1438,6 +1443,23 @@ $('#vendor-form').addEventListener('submit', (event) => {
 });
 
 $('#v-cancel').addEventListener('click', resetVendorForm);
+
+// Jump links in the sticky bar: open the section if it is folded, then scroll.
+$('#admin-nav').addEventListener('click', (event) => {
+
+  const button = event.target.closest('[data-jump]');
+
+  if (!button) return;
+
+  const target = document.getElementById(button.dataset.jump);
+
+  if (!target) return;
+
+  if (target.tagName === 'DETAILS') target.open = true;
+
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+});
 
 $('#vendor-list').addEventListener('click', (event) => {
 

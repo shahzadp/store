@@ -20,10 +20,18 @@
 <body>
 
 <header class="bar">
-  <h1>Catalog — Alex Store</h1>
-  <div class="bar__actions">
-    <span id="status" class="status" role="status" aria-live="polite"></span>
+  <div class="bar__row">
+    <h1>Catalog — Alex Store</h1>
+    <div class="bar__actions">
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+    </div>
   </div>
+  <nav class="bar__nav" id="admin-nav" aria-label="Sections" hidden>
+    <button type="button" data-jump="products-card">Products</button>
+    <button type="button" data-jump="collections-card">Collections</button>
+    <button type="button" data-jump="vendors-card">Vendors</button>
+    <button type="button" data-jump="advanced">Advanced</button>
+  </nav>
 </header>
 
 <main class="wrap">
@@ -179,7 +187,9 @@
     </section>
 
     <!-- Collections -->
-    <section class="card" id="collections-card">
+    <details class="card card--details" id="collections-card">
+      <summary>Collections <span class="summary-count" id="collection-count"></span></summary>
+      <div class="card__body">
       <h2 id="c-title">Add a collection</h2>
       <p class="muted">
         Collections are editorial, not for sale. They are independent of the
@@ -233,10 +243,13 @@
         <button class="btn btn-ghost" type="button" id="refresh">Refresh</button>
       </div>
       <div id="collection-list" class="list"><p class="muted">Loading…</p></div>
-    </section>
+      </div>
+    </details>
 
     <!-- Vendors -->
-    <section class="card" id="vendors-card">
+    <details class="card card--details" id="vendors-card">
+      <summary>Vendors <span class="summary-count" id="vendor-count"></span></summary>
+      <div class="card__body">
       <h2 id="v-title">Add a vendor</h2>
       <p class="muted">
         A vendor's page shows this profile and every product tagged with their
@@ -285,7 +298,8 @@
         <h2>Vendors</h2>
       </div>
       <div id="vendor-list" class="list"><p class="muted">Loading…</p></div>
-    </section>
+      </div>
+    </details>
 
     <!-- Advanced: everything that is not part of the daily flow -->
     <details class="card card--details" id="advanced">
