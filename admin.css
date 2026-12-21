@@ -533,34 +533,9 @@ summary {
 
 /* ------------------------------------------------- openable bottom areas */
 
-.card--details { padding: 0; }
-
-.card--details > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 56px;
-  padding: 0 16px;
-  font-weight: 600;
-  font-size: 16px;
-  list-style: none;
-}
-
-.card--details > summary::-webkit-details-marker { display: none; }
-
-.card--details > summary::after {
-  content: '+';
-  font-size: 22px;
-  line-height: 1;
-  color: var(--accent);
-}
-
-.card--details[open] > summary::after { content: '−'; }
-
 .advanced__group {
   border-top: 1px solid var(--line);
-  padding: 0 16px;
+  padding: 0;
 }
 
 .advanced__group > summary {
@@ -724,10 +699,28 @@ details > summary:hover { color: var(--accent); }
 
 .card--details > .card__body { padding: 0 16px 16px; }
 
+
 .summary-count {
   color: var(--ink-muted);
   font-weight: 400;
   margin-left: 4px;
+}
+
+/* The count of items in a list, beside its heading - not floating loose. */
+.count-pill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 8px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink-accent);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  vertical-align: 2px;
 }
 
 /* The bar's links are tabs: one panel at a time. */

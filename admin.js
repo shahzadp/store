@@ -1033,16 +1033,29 @@ const Cloud = (() => {
   const ready = () => /^https:\/\//.test(base()) && key().length > 20;
 
   async function request(path, { method = 'GET', body, token, headers = {} } = {}) {
-    const res = await fetch(base() + path, {
-      method,
-      headers: {
-        apikey: key(),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
-        ...headers
-      },
-      body: body ? JSON.stringify(body) : undefined
-    });
+    // A request that never settles would leave the panel on "Loading…"
+    // forever - the exact bug this timeout exists to prevent.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    let res;
+    try {
+      res = await fetch(base() + path, {
+        method,
+        headers: {
+          apikey: key(),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+          ...headers
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: controller.signal
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw new Error('The request timed out - check your connection.');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
     const text = await res.text();
     let data = null;
     if (text) { try { data = JSON.parse(text); } catch { data = text; } }
@@ -1570,7 +1583,11 @@ $('#vendor-list').addEventListener('click', (event) => {
 
   try {
 
-    await Catalog.init();
+    // A hanging fetch must not leave the panel on "Loading…" forever.
+    await Promise.race([
+      Catalog.init(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('The catalog did not load - check your connection')), 20000)),
+    ]);
     $('#s-delivery').value = Catalog.getSetting('delivery_percent') || '';
     $('#s-delivery-low').value = Catalog.getSetting('delivery_percent_low') || '';
     $('#s-delivery-threshold').value = Catalog.getSetting('delivery_threshold_paisa') || '';

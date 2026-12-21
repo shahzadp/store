@@ -15,7 +15,7 @@
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#6B4B8F">
 <link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=96">
+<link rel="stylesheet" href="./admin.css?v=98">
 </head>
 <body>
 
@@ -188,9 +188,7 @@
     </section>
 
     <!-- Collections -->
-    <details class="card card--details" id="collections-card">
-      <summary>Collections <span class="summary-count" id="collection-count"></span></summary>
-      <div class="card__body">
+    <section class="card" id="collections-card">
       <h2 id="c-title">Add a collection</h2>
       <p class="muted">
         Collections are editorial, not for sale. They are independent of the
@@ -240,17 +238,14 @@
       </form>
 
       <div class="card__head list-title">
-        <h2>Collections</h2>
+        <h2>Collections <span class="count-pill" id="collection-count"></span></h2>
         <button class="btn btn-ghost" type="button" id="refresh">Refresh</button>
       </div>
       <div id="collection-list" class="list"><p class="muted">Loading…</p></div>
-      </div>
-    </details>
+    </section>
 
     <!-- Vendors -->
-    <details class="card card--details" id="vendors-card">
-      <summary>Vendors <span class="summary-count" id="vendor-count"></span></summary>
-      <div class="card__body">
+    <section class="card" id="vendors-card">
       <h2 id="v-title">Add a vendor</h2>
       <p class="muted">
         A vendor's page shows this profile and every product tagged with their
@@ -296,15 +291,14 @@
       </form>
 
       <div class="card__head list-title">
-        <h2>Vendors</h2>
+        <h2>Vendors <span class="count-pill" id="vendor-count"></span></h2>
       </div>
       <div id="vendor-list" class="list"><p class="muted">Loading…</p></div>
-      </div>
-    </details>
+    </section>
 
     <!-- Advanced: everything that is not part of the daily flow -->
-    <details class="card card--details" id="advanced">
-      <summary>Advanced</summary>
+    <section class="card" id="advanced">
+      <h2>Advanced</h2>
 
       <details class="advanced__group">
         <summary>Delivery &amp; voucher</summary>
@@ -386,16 +380,16 @@
           <button class="btn btn-danger" type="button" id="discard">Discard local edits</button>
         </div>
       </details>
-    </details>
+    </section>
 
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=96"></script>
-<script src="./supabase-config.js?v=96"></script>
-<script src="./db.js?v=96"></script>
-<script src="./common.js?v=96"></script>
-<script src="./search.js?v=96"></script>
-<script src="./admin.js?v=96"></script>
+<script src="./vendor/sql-wasm.js?v=98"></script>
+<script src="./supabase-config.js?v=98"></script>
+<script src="./db.js?v=98"></script>
+<script src="./common.js?v=98"></script>
+<script src="./search.js?v=98"></script>
+<script src="./admin.js?v=98"></script>
 </body>
 </html>

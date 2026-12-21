@@ -87,10 +87,19 @@ const Catalog = (() => {
     if (typeof SUPABASE_URL !== 'string' || !/^https:\/\/.+/.test(SUPABASE_URL)) return null;
     if (typeof SUPABASE_KEY !== 'string' || SUPABASE_KEY.length < 20) return null;
     const base = SUPABASE_URL.replace(/\/+$/, '');
-    const res = await fetch(base + '/rest/v1/catalog_files?select=content&name=eq.catalog.sql', {
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
-      cache: 'no-cache'
-    });
+    // A hanging request must not hang the store: the repo copy is right there.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    let res;
+    try {
+      res = await fetch(base + '/rest/v1/catalog_files?select=content&name=eq.catalog.sql', {
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+        cache: 'no-cache',
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timer);
+    }
     if (!res.ok) return null;
     const rows = await res.json();
     const content = rows.length ? rows[0].content : '';
