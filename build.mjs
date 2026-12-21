@@ -33,7 +33,7 @@ const SRC = 'src';
 const OUT = '.';
 
 const NAV_LINKS = [
-  { href: './shop.html', label: 'Products', key: 'shop' },
+  { href: './shop.html', label: 'Shop', key: 'shop' },
   { href: './collections.html', label: 'Collections', key: 'collections' },
   { href: './journal.html', label: 'Journal', key: 'journal' },
   { href: './about.html', label: 'About', key: 'about' },

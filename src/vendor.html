@@ -1,0 +1,37 @@
+<!--
+  Source for vendor.html. Edit this file, not the generated one in the
+  repo root - `node build.mjs` regenerates that from here plus
+  src/_layout.html.
+
+  page: vendor
+  title: Vendor — Alex Store
+  description: Meet a vendor carried by Alex Store and shop everything they make.
+-->
+<main>
+  <section class="page-head page-head--tight container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="./">Home</a>
+      <span aria-hidden="true">&gt;</span>
+      <a href="./shop.html">Shop</a>
+      <span aria-hidden="true">&gt;</span>
+      <span id="vendor-crumb" aria-current="page">Vendor</span>
+    </nav>
+  </section>
+
+  <section class="shop shop--flush">
+    <div class="container">
+      <div class="vendor-card" id="vendor-card" aria-busy="true">
+        <p class="catalog-status">Loading vendor&hellip;</p>
+      </div>
+
+      <div class="section-head">
+        <h2>Everything from this vendor</h2>
+        <span class="catalog-count" id="count" aria-live="polite"></span>
+      </div>
+
+      <ul class="products" id="products" aria-busy="true">
+        <li class="catalog-status">Loading catalog&hellip;</li>
+      </ul>
+    </div>
+  </section>
+</main>

@@ -239,7 +239,7 @@ function render(product) {
         <div class="product-detail__body">
           <div class="cat">
             <a class="cat__link cat__link--category" href="./shop.html?category=${encodeURIComponent(product.category)}">${Store.escapeHtml(product.category)}</a>
-            ${product.vendor ? `<a class="cat__link cat__link--vendor" href="./shop.html?vendor=${encodeURIComponent(product.vendor)}">${Store.escapeHtml(product.vendor)}</a>` : ''}
+            ${product.vendor ? `<a class="cat__link cat__link--vendor" href="./vendor.html?name=${encodeURIComponent(product.vendor)}">${Store.escapeHtml(product.vendor)}</a>` : ''}
           </div>
           <h1 class="product-detail__name">${Store.escapeHtml(product.name)}</h1>
 

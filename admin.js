@@ -60,9 +60,10 @@ function fillVendorOptions() {
   if (!Catalog.isReady()) return;
   const select = $('#f-vendor');
   const current = select.value;
-  const vendors = [...new Set(
-    Catalog.listProducts().map((p) => p.vendor || '').filter(Boolean),
-  )].sort((a, b) => a.localeCompare(b));
+  const vendors = [...new Set([
+    ...Catalog.listVendors().map((v) => v.name),
+    ...Catalog.listProducts().map((p) => p.vendor || ''),
+  ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
   select.innerHTML = [''].concat(vendors)
     .map((s) => `<option value="${escapeHtml(s)}">${s ? escapeHtml(s) : 'No vendor'}</option>`)
     .join('');
@@ -1302,8 +1303,157 @@ function wireUpload(fileId, urlId, statusId, previewId) {
 
 wireUpload('f-image-file', 'f-image', 'upload-status', 'image-preview');
 wireUpload('c-image-file', 'c-image', 'c-upload-status', 'c-image-preview');
+wireUpload('v-image-file', 'v-image', 'v-upload-status', 'v-image-preview');
 
 }
+
+/* --------------------------------------------------------------- vendors */
+function renderVendors() {
+
+  const list = $('#vendor-list');
+
+  const vendors = Catalog.listVendors();
+
+  if (!vendors.length) {
+
+    list.innerHTML = '<p class="muted">No vendor profiles yet. Add the first one above.</p>';
+
+    return;
+
+  }
+
+  list.innerHTML = vendors
+    .map((v) => {
+      const thumb = v.image_url
+        ? `<img class="row__thumb" src="${escapeHtml(v.image_url)}" alt="">`
+        : '<div class="row__thumb" aria-hidden="true" style="display:grid;place-items:center">🏪</div>';
+      return `
+        <div class="row" data-vid="${v.id}">
+          ${thumb}
+          <div class="row__main">
+            <div class="row__name">${escapeHtml(v.name)}</div>
+            ${v.description ? `<div class="row__desc">${escapeHtml(v.description)}</div>` : ''}
+            <div class="row__meta">${v.whatsapp ? '+' + escapeHtml(v.whatsapp) + ' · ' : ''}sort ${v.sort_order}</div>
+          </div>
+          <div class="row__actions">
+            <button class="btn btn-ghost" type="button" data-vedit="${v.id}">Edit</button>
+            <button class="btn btn-danger" type="button" data-vdelete="${v.id}">Delete</button>
+          </div>
+        </div>`;
+    })
+    .join('');
+
+}
+
+function resetVendorForm() {
+
+  $('#vendor-form').reset();
+
+  $('#v-id').value = '';
+
+  $('#v-title').textContent = 'Add a vendor';
+
+  $('#v-submit').textContent = 'Add vendor';
+
+  $('#v-cancel').hidden = true;
+
+}
+
+function fillVendorForm(vendor) {
+
+  $('#v-id').value = vendor.id;
+
+  $('#v-name').value = vendor.name;
+
+  $('#v-wa').value = vendor.whatsapp || '';
+
+  $('#v-description').value = vendor.description || '';
+
+  $('#v-image').value = vendor.image_url || '';
+
+  $('#v-title').textContent = `Edit "${vendor.name}"`;
+
+  $('#v-submit').textContent = 'Save changes';
+
+  $('#v-cancel').hidden = false;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+}
+
+$('#vendor-form').addEventListener('submit', (event) => {
+
+  event.preventDefault();
+
+  const id = $('#v-id').value;
+
+  const payload = {
+
+    name: $('#v-name').value,
+
+    description: $('#v-description').value,
+
+    image_url: $('#v-image').value,
+
+    whatsapp: $('#v-wa').value,
+
+  };
+
+  const result = id ? Catalog.updateVendor(Number(id), payload) : Catalog.createVendor(payload);
+
+  if (!result.ok) {
+
+    status(Object.entries(result.errors).map(([k, v]) => `${k}: ${v}`).join('; '), 'err');
+
+    return;
+
+  }
+
+  status(id ? 'Vendor saved' : 'Vendor added', 'ok');
+
+  resetVendorForm();
+
+  renderVendors();
+
+  fillVendorOptions();
+
+});
+
+$('#v-cancel').addEventListener('click', resetVendorForm);
+
+$('#vendor-list').addEventListener('click', (event) => {
+
+  const editId = event.target.dataset.vedit;
+
+  const deleteId = event.target.dataset.vdelete;
+
+  if (!editId && !deleteId) return;
+
+  const id = Number(editId || deleteId);
+
+  const vendor = Catalog.listVendors().find((v) => v.id === id);
+
+  if (!vendor) return;
+
+  if (deleteId) {
+
+    if (!confirm(`Delete the profile for "${vendor.name}"? Products tagged with it keep the name and still show under it.`)) return;
+
+    Catalog.deleteVendor(id);
+
+    status('Vendor profile deleted', 'ok');
+
+    renderVendors();
+
+    fillVendorOptions();
+
+    return;
+
+  }
+
+  fillVendorForm(vendor);
+
+});
 
 /* ------------------------------------------------------------------- boot */
 
@@ -1326,6 +1476,7 @@ wireUpload('c-image-file', 'c-image', 'c-upload-status', 'c-image-preview');
 
     refresh();
     renderCollections();
+    renderVendors();
     indexNote();
     status(Catalog.hasDraft() ? 'Loaded local draft' : 'Loaded published catalog', 'ok');
   } catch (err) {

@@ -62,6 +62,9 @@ const Catalog = (() => {
     // The column was briefly named supplier; carry those values over once.
     try { db.run("UPDATE products SET vendor = supplier WHERE (vendor IS NULL OR vendor = '') AND supplier IS NOT NULL AND supplier != ''"); } catch (err) { /* no supplier column */ }
 
+    // Vendors arrived later: older published catalogs get the table in memory.
+    db.run("CREATE TABLE IF NOT EXISTS vendors (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, description TEXT NOT NULL DEFAULT '', image_url TEXT, whatsapp TEXT, sort_order INTEGER NOT NULL DEFAULT 0)");
+
     // Guard against a malformed catalog silently producing an empty site.
     const { count } = one('SELECT COUNT(*) AS count FROM products');
     if (!count) throw new Error('Catalog loaded but contains no products');
@@ -117,7 +120,8 @@ const Catalog = (() => {
   /** Rebuilds catalog.sql text from the live database. */
   function toSql() {
     const rows = all('SELECT * FROM products ORDER BY sort_order, id');
-    const collections = all('SELECT * FROM collections ORDER BY sort_order, id');
+    const collections = all('SELECT * FROM collections ORDER BY sort_order, id');
+    const vendorRows = all('SELECT * FROM vendors ORDER BY sort_order, id');
     const settings = all('SELECT * FROM settings ORDER BY key');
     const vectors = all('SELECT slug, vector, model FROM product_vectors ORDER BY slug');
 
@@ -144,6 +148,26 @@ const Catalog = (() => {
       )
       .join(',\n');
 
+    const vendorLines = vendorRows
+      .map(
+        (v) =>
+          `  (${escape(v.name)}, ${escape(v.description)}, ${escape(v.image_url)}, ${escape(v.whatsapp)}, ${v.sort_order})`,
+      )
+      .join(',\n');
+
+    // An empty VALUES list would be a syntax error, so the whole statement
+    // disappears when there is no vendor profile yet.
+    const vendorBlock = vendorRows.length
+      ? `INSERT INTO vendors (name, description, image_url, whatsapp, sort_order) VALUES
+${vendorLines}
+ON CONFLICT (name) DO UPDATE SET
+  description = excluded.description,
+  image_url   = excluded.image_url,
+  whatsapp    = excluded.whatsapp,
+  sort_order  = excluded.sort_order;
+`
+      : '';
+
     const settingLines = settings
       .map((s) => `  (${escape(s.key)}, ${escape(s.value)})`)
       .join(',\n');
@@ -202,6 +226,18 @@ CREATE TABLE IF NOT EXISTS collections (
 
 CREATE INDEX IF NOT EXISTS idx_collections_sort ON collections (sort_order, id);
 
+-- Vendor profiles. Optional: a product can name a vendor with no profile.
+CREATE TABLE IF NOT EXISTS vendors (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT    NOT NULL UNIQUE,
+  description TEXT    NOT NULL DEFAULT '',
+  image_url   TEXT,
+  whatsapp    TEXT,
+  sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_vendors_sort ON vendors (sort_order, name);
+
 -- One embedding per product, for semantic search.
 CREATE TABLE IF NOT EXISTS product_vectors (
   slug   TEXT PRIMARY KEY,
@@ -227,7 +263,7 @@ ON CONFLICT (slug) DO UPDATE SET
   in_stock    = excluded.in_stock,
   sort_order  = excluded.sort_order;
 
-INSERT INTO collections (slug, title, description, image_url, tint, sort_order) VALUES
+${vendorBlock}INSERT INTO collections (slug, title, description, image_url, tint, sort_order) VALUES
 ${collectionLines}
 ON CONFLICT (slug) DO UPDATE SET
   title       = excluded.title,
@@ -805,6 +841,13 @@ function withRefundPolicy(text) {
       tint: c.tint || null,
     }));
 
+    const vendors = all('SELECT * FROM vendors ORDER BY sort_order ASC, name ASC').map((v) => ({
+      name: v.name,
+      description: v.description,
+      image_url: v.image_url || null,
+      whatsapp: v.whatsapp || '',
+    }));
+
     return JSON.stringify(
       {
         generated_at: new Date().toISOString(),
@@ -840,6 +883,7 @@ function withRefundPolicy(text) {
         },
         products,
         collections,
+        vendors,
         search_model: SEARCH_MODEL,
       },
       null,
@@ -958,6 +1002,81 @@ function withRefundPolicy(text) {
 
   }
 
+  /* ------------------------------------------------------------- vendors */
+
+  function listVendors() {
+    return all('SELECT * FROM vendors ORDER BY sort_order ASC, name ASC');
+  }
+
+  /** Vendor profiles are editorial, like collections: a name and some trust copy. */
+  function validateVendor(input) {
+    const errors = {};
+
+    const name = typeof input.name === 'string' ? input.name.trim() : '';
+    if (!name || name.length > 120) errors.name = 'Required, max 120 characters';
+
+    const description =
+      typeof input.description === 'string' ? input.description.trim().slice(0, 600) : '';
+
+    const imageUrl =
+      typeof input.image_url === 'string' && input.image_url.trim() ? input.image_url.trim() : null;
+    if (imageUrl && !/^https?:\/\//i.test(imageUrl)) errors.image_url = 'Must be an http(s) URL';
+
+    const whatsapp =
+      typeof input.whatsapp === 'string' ? input.whatsapp.replace(/[^0-9]/g, '') : '';
+
+    if (Object.keys(errors).length) return { ok: false, errors };
+
+    return {
+      ok: true,
+      value: {
+        name,
+        description,
+        image_url: imageUrl,
+        whatsapp,
+        sort_order: Number.isInteger(Number(input.sort_order)) ? Number(input.sort_order) : 0,
+      },
+    };
+  }
+
+  function createVendor(input) {
+    const { ok, errors, value } = validateVendor(input);
+    if (!ok) return { ok: false, errors };
+    if (one('SELECT id FROM vendors WHERE name = ?', [value.name])) {
+      return { ok: false, errors: { name: 'Already in use' } };
+    }
+    run(
+      'INSERT INTO vendors (name, description, image_url, whatsapp, sort_order) VALUES (?, ?, ?, ?, ?)',
+      [value.name, value.description, value.image_url, value.whatsapp, value.sort_order],
+    );
+    saveDraft();
+    return { ok: true, value };
+  }
+
+  function updateVendor(id, input) {
+    const { ok, errors, value } = validateVendor(input);
+    if (!ok) return { ok: false, errors };
+    if (one('SELECT id FROM vendors WHERE name = ? AND id <> ?', [value.name, id])) {
+      return { ok: false, errors: { name: 'Already in use' } };
+    }
+    const old = one('SELECT name FROM vendors WHERE id = ?', [id]);
+    run(
+      'UPDATE vendors SET name = ?, description = ?, image_url = ?, whatsapp = ?, sort_order = ? WHERE id = ?',
+      [value.name, value.description, value.image_url, value.whatsapp, value.sort_order, id],
+    );
+    // Products follow a rename, or their vendor tag would orphan.
+    if (old && old.name !== value.name) {
+      run('UPDATE products SET vendor = ? WHERE vendor = ?', [value.name, old.name]);
+    }
+    saveDraft();
+    return { ok: true, value };
+  }
+
+  function deleteVendor(id) {
+    run('DELETE FROM vendors WHERE id = ?', [id]);
+    saveDraft();
+  }
+
   return {
     init,
     isReady,
@@ -976,7 +1095,11 @@ function withRefundPolicy(text) {
     createCollection,
     updateCollection,
     deleteCollection,
-    clearVendor,
+    clearVendor,
+    listVendors,
+    createVendor,
+    updateVendor,
+    deleteVendor,
     moveCollection,
     getVectors,
     indexIsComplete,

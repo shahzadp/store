@@ -105,6 +105,20 @@ CREATE TABLE IF NOT EXISTS collections (
 
 CREATE INDEX IF NOT EXISTS idx_collections_sort ON collections (sort_order, id);
 
+-- Vendor profiles: the trust card on each vendor's page. Products point at a
+-- vendor by name, so a profile is optional - a product whose vendor has no
+-- profile still shows under that name.
+CREATE TABLE IF NOT EXISTS vendors (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT    NOT NULL UNIQUE,
+  description TEXT    NOT NULL DEFAULT '',
+  image_url   TEXT,
+  whatsapp    TEXT,
+  sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_vendors_sort ON vendors (sort_order, name);
+
 
 
 
