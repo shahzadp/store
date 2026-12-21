@@ -1157,6 +1157,31 @@ const Cloud = (() => {
   return { ready, load, save, clear, valid, signIn, publish, history, restore, remove, uploadImage, get session() { return session; } };
 })();
 
+const ADMIN_PANELS = ['products-card', 'collections-card', 'vendors-card', 'advanced'];
+
+function selectPanel(id) {
+
+  ADMIN_PANELS.forEach((key) => {
+
+    const panel = document.getElementById(key);
+
+    panel.hidden = key !== id;
+
+    // A folded section is pointless once it is the only thing on screen.
+    if (key === id && panel.tagName === 'DETAILS') panel.open = true;
+
+  });
+
+  document.querySelectorAll('#admin-nav [data-jump]').forEach((button) => {
+
+    button.setAttribute('aria-current', String(button.dataset.jump === id));
+
+  });
+
+  window.scrollTo({ top: 0 });
+
+}
+
 function renderCloud() {
   const signedIn = Boolean(Cloud.session);
   // The editor only exists after sign-in: the sign-in card is the whole page
@@ -1477,31 +1502,6 @@ $('#v-cancel').addEventListener('click', resetVendorForm);
 
 // The bar's links are tabs now: one section at a time, so the page stays
 // short no matter how much the catalog grows.
-const ADMIN_PANELS = ['products-card', 'collections-card', 'vendors-card', 'advanced'];
-
-function selectPanel(id) {
-
-  ADMIN_PANELS.forEach((key) => {
-
-    const panel = document.getElementById(key);
-
-    panel.hidden = key !== id;
-
-    // A folded section is pointless once it is the only thing on screen.
-    if (key === id && panel.tagName === 'DETAILS') panel.open = true;
-
-  });
-
-  document.querySelectorAll('#admin-nav [data-jump]').forEach((button) => {
-
-    button.setAttribute('aria-current', String(button.dataset.jump === id));
-
-  });
-
-  window.scrollTo({ top: 0 });
-
-}
-
 $('#admin-nav').addEventListener('click', (event) => {
 
   const button = event.target.closest('[data-jump]');
