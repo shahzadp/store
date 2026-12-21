@@ -363,7 +363,12 @@ h2 {
 }
 
 /* Vendor pills are a second axis, not more categories: the diamond marker
-   keeps the two rows apart even when nothing is selected. */
+   keeps the two rows apart even when nothing is selected. They are links to
+   the vendor's profile, so drop the anchor underline. */
+#vendor-filters .filter {
+  text-decoration: none;
+}
+
 #vendor-filters .filter::before {
   content: '';
   display: inline-block;

@@ -1427,6 +1427,8 @@ $('#vendor-form').addEventListener('submit', (event) => {
 
   status(id ? 'Vendor saved' : 'Vendor added', 'ok');
 
+  updateDraftNote();
+
   resetVendorForm();
 
   renderVendors();
@@ -1458,6 +1460,8 @@ $('#vendor-list').addEventListener('click', (event) => {
     Catalog.deleteVendor(id);
 
     status('Vendor profile deleted', 'ok');
+
+    updateDraftNote();
 
     renderVendors();
 

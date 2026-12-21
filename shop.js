@@ -7,7 +7,6 @@ let allProducts = [];
 let categories = [];
 let vendors = [];
 let activeCategory = 'All';
-let activeVendor = '';
 let activeSort = 'featured';
 
 const SORTERS = {
@@ -21,9 +20,6 @@ function visibleProducts() {
   let filtered = [...allProducts];
   if (activeCategory !== 'All') {
     filtered = filtered.filter((p) => p.category === activeCategory);
-  }
-  if (activeVendor) {
-    filtered = filtered.filter((p) => p.vendor === activeVendor);
   }
 
   const sorter = SORTERS[activeSort];
@@ -57,17 +53,17 @@ function renderFilters() {
     )
     .join('');
 
-  // Vendor pills: only the vendors that actually have products, and the
-  // whole row disappears when none does - an empty filter row is noise.
+  // Vendor pills are links to each vendor's profile, not another filter: the
+  // profile already lists everything they sell, with their story on top. The
+  // row disappears when no product names a vendor - an empty row is noise.
   vendors = [...new Set(allProducts.map((p) => p.vendor).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b));
   const vendorBox = document.getElementById('vendor-filters');
   vendorBox.hidden = vendors.length === 0;
-  vendorBox.innerHTML = ['', ...vendors]
+  vendorBox.innerHTML = vendors
     .map(
       (vendor) =>
-        `<button class="filter" type="button" data-vendor="${Store.escapeHtml(vendor)}"
-                 aria-pressed="${vendor === activeVendor}">${vendor ? Store.escapeHtml(vendor) : 'All vendors'}</button>`,
+        `<a class="filter" href="./vendor.html?name=${encodeURIComponent(vendor)}">${Store.escapeHtml(vendor)}</a>`,
     )
     .join('');
 }
@@ -79,13 +75,6 @@ function readCategoryFromUrl() {
 
   const match = allProducts.find((p) => p.category === requested);
   return match ? match.category : 'All';
-}
-
-/** Honours ?vendor= so a product's vendor tag can deep-link into a filter. */
-function readVendorFromUrl() {
-  const requested = new URLSearchParams(window.location.search).get('vendor');
-  if (!requested) return '';
-  return allProducts.some((p) => p.vendor === requested) ? requested : '';
 }
 
 /** Honours ?sort= so a sorted view can be shared or reloaded. */
@@ -101,8 +90,6 @@ function writeUrlParams() {
   const url = new URL(window.location);
   if (activeCategory === 'All') url.searchParams.delete('category');
   else url.searchParams.set('category', activeCategory);
-  if (activeVendor) url.searchParams.set('vendor', activeVendor);
-  else url.searchParams.delete('vendor');
   if (activeSort === 'featured') url.searchParams.delete('sort');
   else url.searchParams.set('sort', activeSort);
   history.replaceState(null, '', url);
@@ -121,19 +108,6 @@ document.getElementById('filters').addEventListener('click', (event) => {
   render();
 });
 
-document.getElementById('vendor-filters').addEventListener('click', (event) => {
-  const button = event.target.closest('.filter');
-  if (!button) return;
-
-  activeVendor = button.dataset.vendor || '';
-  writeUrlParams();
-
-  document.querySelectorAll('#vendor-filters .filter').forEach((el) => {
-    el.setAttribute('aria-pressed', String((el.dataset.vendor || '') === activeVendor));
-  });
-  render();
-});
-
 document.getElementById('sort').addEventListener('change', (event) => {
   activeSort = event.target.value;
   writeUrlParams();
@@ -145,7 +119,6 @@ async function start() {
 
   allProducts = Catalog.listProducts();
   activeCategory = readCategoryFromUrl();
-  activeVendor = readVendorFromUrl();
   activeSort = readSortFromUrl();
   document.getElementById('sort').value = activeSort;
   renderFilters();
