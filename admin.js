@@ -1275,7 +1275,18 @@ if (!Cloud.ready()) {
 // The admin is installable (admin-manifest.json). Scope /admin keeps the
 // worker away from the storefront; it only makes the panel itself work offline.
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./admin-sw.js', { scope: './admin' }).catch(() => {});
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker
+    .register('./admin-sw.js', { scope: './admin' })
+    .then((registration) => {
+      // Ask for a new worker on every load, and reload once it has taken
+      // over: otherwise an installed app can sit on an old page for weeks.
+      registration.update().catch(() => {});
+    })
+    .catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) window.location.reload();
+  });
 
 /* ------------------------------------------------------- image uploads */
 // One helper for each image field: paste a URL, or upload a file which is

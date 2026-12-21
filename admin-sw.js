@@ -8,7 +8,7 @@
    still opens from the cache when not. Supabase calls are cross-origin and
    deliberately left alone (never cached).
    ========================================================================== */
-const CACHE = 'store-admin-v1';
+const CACHE = 'store-admin-v2';
 const ASSETS = [
   './admin.html',
   './admin.css',
@@ -41,8 +41,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Navigations bypass the HTTP cache: a stale admin.html pins every asset
+  // version behind it (the page asks for admin.js?v=84 forever), which is
+  // exactly the stuck-at-an-old-version bug this worker must not cause.
+  const request = event.request.mode === 'navigate'
+    ? new Request(event.request, { cache: 'no-store' })
+    : event.request;
   event.respondWith(
-    fetch(event.request)
+    fetch(request)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
