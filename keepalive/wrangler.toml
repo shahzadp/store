@@ -1,0 +1,12 @@
+name = "store-keepalive"
+main = "worker.js"
+compatibility_date = "2026-12-21"
+
+# No workers.dev URL: the worker exists only for its cron.
+workers_dev = false
+
+# Every three days at 06:00 UTC - three times the margin inside Supabase's
+# 7-day pause window, and no state to get wrong. (The month boundary makes the
+# gap shorter, never longer than 3 days.)
+[triggers]
+crons = ["0 6 */3 * *"]
