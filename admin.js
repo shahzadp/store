@@ -253,19 +253,12 @@ function updateDraftNote() {
 
   const note = $('#draft-note');
 
-  if (Catalog.hasDraft()) {
+  // Only the warning is shown: "in sync" on every visit is noise.
+  note.hidden = !Catalog.hasDraft();
 
-    note.textContent = 'You have unpublished local edits.';
+  note.textContent = note.hidden ? '' : 'You have unpublished local edits.';
 
-    note.className = 'draft-note draft-note--active';
-
-  } else {
-
-    note.textContent = 'In sync with the published catalog.';
-
-    note.className = 'draft-note';
-
-  }
+  note.className = note.hidden ? 'draft-note' : 'draft-note draft-note--active';
 
 }
 
@@ -678,7 +671,7 @@ $('#collection-list').addEventListener('click', (event) => {
 
   $('#c-cancel').hidden = false;
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('#collection-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 });
 
@@ -814,7 +807,8 @@ $('#product-list').addEventListener('click', async (event) => {
 
   $('#cancel-btn').hidden = false;
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Straight to the form being edited, not the top of the page.
+  $('#product-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 });
 

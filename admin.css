@@ -706,6 +706,27 @@ details > summary:hover { color: var(--accent); }
   margin-left: 4px;
 }
 
+/* Publish lives in the bar: always one tap, never a scroll. Light on the dark
+   bar, like the active tab - no foreign gold in a purple-and-lavender design. */
+.bar__publish {
+  flex: none;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #EEE8F4;
+  color: #2E2638;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+
+.bar__publish:hover { background: #FFF; }
+.bar__publish:disabled { opacity: .6; cursor: wait; }
+.bar__publish:focus-visible { outline: 2px solid #EEE8F4; outline-offset: 2px; }
+
 /* The count of items in a list, beside its heading - not floating loose. */
 .count-pill {
   display: inline-grid;
@@ -740,3 +761,67 @@ details > summary:hover { color: var(--accent); }
   border-radius: 999px;
   padding: 2px 8px;
 }
+
+/* ==========================================================================
+   Phone-sized editor (2026-12-21)
+
+   The forms are meant to fit a 9:16 screen: tighter spacing, smaller controls,
+   and short fields paired two-up so a whole edit fits without a long scroll.
+   The sticky bar is accounted for when something scrolls into view.
+   ========================================================================== */
+#product-form,
+#collection-form,
+#vendor-form {
+  scroll-margin-top: 120px;
+}
+
+@media (max-width: 560px) {
+  .wrap { padding: 10px 10px 44px; gap: 12px; }
+
+  .card { padding: 14px; }
+  .card h2 { font-size: 19px; margin-bottom: 8px; }
+
+  .field { margin-bottom: 12px; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+
+  label { font-size: 15px; margin-bottom: 4px; }
+
+  input[type='text'],
+  input[type='number'],
+  input[type='password'],
+  input[type='email'],
+  input[type='search'],
+  input:not([type]),
+  select,
+  textarea {
+    min-height: 48px;
+    padding: 8px 12px;
+  }
+
+  textarea { min-height: 72px; }
+
+  small { font-size: 12px; margin-top: 4px; }
+
+  .field-inline { gap: 6px; }
+
+  .btn-icon { min-width: 48px; height: 48px; padding: 0; }
+
+  .form-actions { margin-top: 12px; }
+
+  .form-actions .btn,
+  .publish-actions .btn { min-height: 48px; }
+
+  .upload-row { margin-top: 6px; }
+  .upload-row .btn { min-height: 40px; }
+
+  .more { margin-top: 10px; }
+  .more > summary { min-height: 44px; }
+
+  .signedin .btn { min-height: 44px; }
+
+  .bar h1 { font-size: 17px; }
+  .bar__nav button { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
+}
+
+/* The account row is a toolbar inside Advanced, not a hero. */
+#account-card .signedin { padding: 4px 0 8px; }

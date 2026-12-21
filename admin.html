@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catalog — Alex Store</title>
+<title>Catalog of Alex Store</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Catalog editor for Alex Store.">
 <!-- Same policy as the storefront (src/_layout.html), with two deliberate
@@ -15,14 +15,15 @@
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#6B4B8F">
 <link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=98">
+<link rel="stylesheet" href="./admin.css?v=102">
 </head>
 <body>
 
 <header class="bar">
   <div class="bar__row">
-    <h1>Catalog — Alex Store</h1>
+    <h1>Catalog of Alex Store</h1>
     <div class="bar__actions">
+      <button class="bar__publish" type="button" id="cloud-publish">Publish</button>
       <span id="admin-version" class="bar__version"></span>
       <span id="status" class="status" role="status" aria-live="polite"></span>
     </div>
@@ -63,28 +64,10 @@
   <!-- Everything else: only after sign-in. -->
   <div id="editor" hidden>
 
-    <section class="card" id="account-card">
-      <div class="signedin">
-        <span class="auth-mark auth-mark--small" aria-hidden="true">A</span>
-        <div class="signedin__who">
-          <strong>Alex Store</strong>
-          <span id="cloud-who">Signed in</span>
-        </div>
-        <button class="btn btn-ghost" type="button" id="cloud-signout">Sign out</button>
-      </div>
-      <div class="publish-actions">
-        <button class="btn btn-solid" type="button" id="cloud-publish">Publish catalog</button>
-      </div>
-      <details>
-        <summary>Previous publishes</summary>
-        <div id="cloud-history" class="list"><p class="muted">Loading…</p></div>
-      </details>
-      <p class="draft-note" id="draft-note"></p>
-    </section>
-
     <!-- Products: the daily work -->
     <section class="card" id="products-card">
       <h2 id="form-title">Add a product</h2>
+      <p class="draft-note" id="draft-note"></p>
       <form id="product-form" autocomplete="off">
         <input type="hidden" id="f-id" name="id">
 
@@ -95,6 +78,12 @@
           </div>
 
           <div class="field">
+            <label for="f-price">Price (PKR)</label>
+            <input id="f-price" name="price" type="text" inputmode="decimal" required placeholder="7800">
+            <small><code>7800</code> = Rs 7,800.</small>
+          </div>
+
+          <div class="field field--wide">
             <label for="f-category">Category</label>
             <div class="field-inline">
               <select id="f-category" name="category"></select>
@@ -103,7 +92,7 @@
             <input id="f-category-new" type="text" maxlength="60" placeholder="New category name" hidden>
           </div>
 
-          <div class="field">
+          <div class="field field--wide">
             <label for="f-vendor">Vendor</label>
             <div class="field-inline">
               <select id="f-vendor" name="vendor"></select>
@@ -111,19 +100,6 @@
               <button class="btn btn-ghost btn-icon" type="button" id="remove-vendor" aria-label="Remove the selected vendor" title="Remove the selected vendor">−</button>
             </div>
             <input id="f-vendor-new" type="text" maxlength="60" placeholder="New vendor name" hidden>
-          </div>
-
-          <div class="field field--wide">
-            <label for="f-description">Description</label>
-            <textarea id="f-description" name="description" rows="2"
-                      placeholder="One line, plain and factual — material, size, how it behaves."></textarea>
-            <small>Shown on cards and matched by the search engine.</small>
-          </div>
-
-          <div class="field">
-            <label for="f-price">Price (PKR)</label>
-            <input id="f-price" name="price" type="text" inputmode="decimal" required placeholder="7800">
-            <small><code>7800</code> = Rs 7,800.</small>
           </div>
 
           <div class="field">
@@ -148,6 +124,13 @@
         <details class="more">
           <summary>More fields</summary>
           <div class="grid">
+            <div class="field field--wide">
+              <label for="f-description">Description</label>
+              <textarea id="f-description" name="description" rows="2"
+                        placeholder="One line, plain and factual — material, size, how it behaves."></textarea>
+              <small>Shown on cards and matched by the search engine.</small>
+            </div>
+
             <div class="field field--wide">
               <label for="f-details">Full description</label>
               <textarea id="f-details" name="details" rows="5"
@@ -247,10 +230,6 @@
     <!-- Vendors -->
     <section class="card" id="vendors-card">
       <h2 id="v-title">Add a vendor</h2>
-      <p class="muted">
-        A vendor's page shows this profile and every product tagged with their
-        name. Tagging happens in the product form above.
-      </p>
       <form id="vendor-form" autocomplete="off">
         <input type="hidden" id="v-id" name="id">
 
@@ -380,16 +359,32 @@
           <button class="btn btn-danger" type="button" id="discard">Discard local edits</button>
         </div>
       </details>
+
+      <details class="advanced__group" id="account-card">
+        <summary>Account</summary>
+        <div class="signedin">
+          <span class="auth-mark auth-mark--small" aria-hidden="true">A</span>
+          <div class="signedin__who">
+            <strong>Alex Store</strong>
+            <span id="cloud-who">Signed in</span>
+          </div>
+          <button class="btn btn-ghost" type="button" id="cloud-signout">Sign out</button>
+        </div>
+        <details>
+          <summary>Previous publishes</summary>
+          <div id="cloud-history" class="list"><p class="muted">Loading…</p></div>
+        </details>
+      </details>
     </section>
 
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=98"></script>
-<script src="./supabase-config.js?v=98"></script>
-<script src="./db.js?v=98"></script>
-<script src="./common.js?v=98"></script>
-<script src="./search.js?v=98"></script>
-<script src="./admin.js?v=98"></script>
+<script src="./vendor/sql-wasm.js?v=102"></script>
+<script src="./supabase-config.js?v=102"></script>
+<script src="./db.js?v=102"></script>
+<script src="./common.js?v=102"></script>
+<script src="./search.js?v=102"></script>
+<script src="./admin.js?v=102"></script>
 </body>
 </html>
