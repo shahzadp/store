@@ -26,3 +26,5 @@ Thumbs.db
 # Nothing else needs ignoring — the site is static.
 # (No node_modules: there is no build step. sql.js is vendored in vendor/,
 # so nothing is fetched from a CDN at runtime either.)
+# Supabase CLI local link state (project ref, version check).
+supabase/.temp/

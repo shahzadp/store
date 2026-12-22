@@ -15,7 +15,7 @@
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#6B4B8F">
 <link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=105">
+<link rel="stylesheet" href="./admin.css?v=106">
 </head>
 <body>
 
@@ -96,7 +96,7 @@
             <div class="field-inline">
               <select id="f-vendor" name="vendor"></select>
               <button class="btn btn-ghost btn-icon" type="button" id="add-vendor" aria-label="Add a new vendor" title="Add a new vendor">+</button>
-              <button class="btn btn-ghost btn-icon" type="button" id="remove-vendor" aria-label="Remove the selected vendor" title="Remove the selected vendor">−</button>
+              <button class="btn btn-ghost btn-icon" type="button" id="remove-vendor" aria-label="Remove the selected vendor" title="Remove the selected vendor">âˆ’</button>
             </div>
             <input id="f-vendor-new" type="text" maxlength="60" placeholder="New vendor name" hidden>
           </div>
@@ -129,7 +129,7 @@
             <div class="field field--wide">
               <label for="f-description">Description</label>
               <textarea id="f-description" name="description" rows="2"
-                        placeholder="One line, plain and factual — material, size, how it behaves."></textarea>
+                        placeholder="One line, plain and factual â€” material, size, how it behaves."></textarea>
               <small>Shown on cards and matched by the search engine.</small>
             </div>
 
@@ -169,7 +169,7 @@
       </form>
 
       <h2 class="list-title">Products</h2>
-      <div id="product-list" class="list"><p class="muted">Loading…</p></div>
+      <div id="product-list" class="list"><p class="muted">Loadingâ€¦</p></div>
     </section>
 
     <!-- Collections -->
@@ -225,7 +225,7 @@
         <h2>Collections <span class="count-pill" id="collection-count"></span></h2>
         <button class="btn btn-ghost" type="button" id="refresh">Refresh</button>
       </div>
-      <div id="collection-list" class="list"><p class="muted">Loading…</p></div>
+      <div id="collection-list" class="list"><p class="muted">Loadingâ€¦</p></div>
     </section>
 
     <!-- Vendors -->
@@ -275,8 +275,11 @@
 
       <div class="card__head list-title">
         <h2>Vendors <span class="count-pill" id="vendor-count"></span></h2>
+        <button class="btn btn-ghost" type="button" id="import-vendor-products"
+                title="Pull the products vendors published in their own shops and tag them with the vendor's name">Import vendor products</button>
       </div>
-      <div id="vendor-list" class="list"><p class="muted">Loading…</p></div>
+      <span id="vendor-import-status" class="status" role="status" aria-live="polite"></span>
+      <div id="vendor-list" class="list"><p class="muted">Loadingâ€¦</p></div>
     </section>
 
     <!-- Advanced: everything that is not part of the daily flow -->
@@ -376,7 +379,7 @@
         </div>
         <details>
           <summary>Previous publishes</summary>
-          <div id="cloud-history" class="list"><p class="muted">Loading…</p></div>
+          <div id="cloud-history" class="list"><p class="muted">Loadingâ€¦</p></div>
         </details>
       </details>
     </section>
@@ -384,11 +387,11 @@
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=105"></script>
-<script src="./supabase-config.js?v=105"></script>
-<script src="./db.js?v=105"></script>
-<script src="./common.js?v=105"></script>
-<script src="./search.js?v=105"></script>
-<script src="./admin.js?v=105"></script>
+<script src="./vendor/sql-wasm.js?v=106"></script>
+<script src="./supabase-config.js?v=106"></script>
+<script src="./db.js?v=106"></script>
+<script src="./common.js?v=106"></script>
+<script src="./search.js?v=106"></script>
+<script src="./admin.js?v=106"></script>
 </body>
 </html>
