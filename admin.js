@@ -1593,7 +1593,20 @@ const GC_SITES = [
   { host: 'https://sikander.goatcounter.com', box: '#gc-stats-portfolio' },
 ];
 
-let gcRange = 'week';
+// Stats go through the Supabase Edge Function rather than straight to
+// GoatCounter: an ad blocker that stops the analytics domain looks exactly
+// like a dead network, and Supabase is already required for this page.
+const GC_PROXY = `${SUPABASE_URL.replace(/\/+$/, '')}/functions/v1/goatcounter-stats`;
+
+const GC_RANGE_KEY = 'alex-store.goatcounter-range';
+
+const GC_CACHE_PREFIX = 'alex-store.goatcounter-cache:';
+
+let gcRange = (() => {
+
+  try { return localStorage.getItem(GC_RANGE_KEY) || 'week'; } catch (_) { return 'week'; }
+
+})();
 
 function gcToken() {
 
@@ -1610,6 +1623,36 @@ function gcSaveToken(value) {
     else localStorage.removeItem(GC_TOKEN_KEY);
 
   } catch (_) { /* private mode: the field still works for this visit */ }
+
+}
+
+function gcCacheKey(site, range) {
+
+  return `${GC_CACHE_PREFIX}${new URL(site.host).hostname}:${range}`;
+
+}
+
+function gcReadCache(site, range) {
+
+  try {
+
+    const saved = JSON.parse(localStorage.getItem(gcCacheKey(site, range)) || 'null');
+
+    if (!saved || typeof saved.at !== 'number' || !saved.total || !saved.hits) return null;
+
+    return saved;
+
+  } catch (_) { return null; }
+
+}
+
+function gcWriteCache(site, range, total, hits) {
+
+  try {
+
+    localStorage.setItem(gcCacheKey(site, range), JSON.stringify({ at: Date.now(), total, hits }));
+
+  } catch (_) { /* full or private: the live request still works */ }
 
 }
 
@@ -1635,15 +1678,19 @@ async function gcFetch(host, path) {
 
   try {
 
-    response = await fetch(host + '/api/v0' + path, {
+    response = await fetch(GC_PROXY, {
 
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      method: 'POST',
+
+      headers: { 'Content-Type': 'application/json', 'x-goatcounter-token': token },
+
+      body: JSON.stringify({ host: new URL(host).hostname, path }),
 
     });
 
   } catch (_) {
 
-    throw new Error(`Could not reach ${new URL(host).hostname}.`);
+    throw new Error('Could not reach the stats service. Check your connection and try again.');
 
   }
 
@@ -1651,13 +1698,19 @@ async function gcFetch(host, path) {
 
   if (response.status === 403) throw new Error(`This token cannot read ${new URL(host).hostname}.`);
 
-  if (!response.ok) throw new Error(`${new URL(host).hostname} answered ${response.status}.`);
+  if (!response.ok) {
+
+    const detail = await response.json().catch(() => null);
+
+    throw new Error(detail && detail.error ? detail.error : `Stats service answered ${response.status}.`);
+
+  }
 
   return response.json();
 
 }
 
-function renderTraffic(box, total, hits) {
+function renderTraffic(box, total, hits, stamp = '') {
 
   const days = Array.isArray(total.stats) ? total.stats : [];
 
@@ -1687,7 +1740,8 @@ function renderTraffic(box, total, hits) {
     </div>
     ${bars ? `<div class="traffic__chart" aria-hidden="true">${bars}</div>` : ''}
     <h3 class="subhead">Top pages</h3>
-    ${pages || '<p class="muted">No pageviews in this range.</p>'}`;
+    ${pages || '<p class="muted">No pageviews in this range.</p>'}
+    ${stamp ? `<p class="traffic__stamp">${escapeHtml(stamp)}</p>` : ''}`;
 
 }
 
@@ -1717,11 +1771,27 @@ async function loadTraffic() {
 
   let loaded = 0;
 
+  let shownSaved = 0;
+
   await Promise.all(GC_SITES.map(async (site) => {
 
     const box = $(site.box);
 
-    box.innerHTML = '<p class="muted">Loading…</p>';
+    const saved = gcReadCache(site, gcRange);
+
+    if (saved) {
+
+      // Show the last good numbers at once, then refresh them behind the
+      // same view. A dead network no longer leaves the panel blank.
+      renderTraffic(box, saved.total, saved.hits, `Saved ${new Date(saved.at).toLocaleString()}`);
+
+      shownSaved++;
+
+    } else {
+
+      box.innerHTML = '<p class="muted">Loading…</p>';
+
+    }
 
     try {
 
@@ -1730,19 +1800,31 @@ async function loadTraffic() {
         gcFetch(site.host, `/stats/hits?${query}&limit=8`),
       ]);
 
-      renderTraffic(box, total, hits);
+      gcWriteCache(site, gcRange, total, hits);
+
+      renderTraffic(box, total, hits, `Updated ${new Date().toLocaleTimeString()}`);
 
       loaded++;
 
     } catch (err) {
 
-      box.innerHTML = `<p class="muted">${escapeHtml(err.message)}</p>`;
+      if (saved) {
+
+        box.insertAdjacentHTML('beforeend', `<p class="traffic__stamp traffic__stamp--err">Could not refresh: ${escapeHtml(err.message)}</p>`);
+
+      } else {
+
+        box.innerHTML = `<p class="muted">${escapeHtml(err.message)}</p>`;
+
+      }
 
     }
 
   }));
 
-  $('#gc-status').textContent = loaded ? `Updated ${new Date().toLocaleTimeString()}` : 'Could not load';
+  $('#gc-status').textContent = loaded
+    ? `Updated ${new Date().toLocaleTimeString()}`
+    : shownSaved ? 'Showing saved stats' : 'Could not load';
 
 }
 
@@ -1751,6 +1833,16 @@ $('#gc-save').addEventListener('click', () => {
   gcSaveToken($('#gc-token').value.trim());
 
   loadTraffic();
+
+});
+
+$('#gc-token').addEventListener('keydown', (event) => {
+
+  if (event.key !== 'Enter') return;
+
+  event.preventDefault();
+
+  $('#gc-save').click();
 
 });
 
@@ -1766,9 +1858,13 @@ $('#gc-clear').addEventListener('click', () => {
 
 document.querySelectorAll('#traffic-card [data-range]').forEach((button) => {
 
+  button.classList.toggle('is-on', button.dataset.range === gcRange);
+
   button.addEventListener('click', () => {
 
     gcRange = button.dataset.range;
+
+    try { localStorage.setItem(GC_RANGE_KEY, gcRange); } catch (_) { /* private mode */ }
 
     document.querySelectorAll('#traffic-card [data-range]').forEach((other) => {
 
@@ -1781,6 +1877,10 @@ document.querySelectorAll('#traffic-card [data-range]').forEach((button) => {
   });
 
 });
+
+// The token and range are already on this device: fill the field before the
+// panel is opened, so it never looks like it was forgotten.
+$('#gc-token').value = gcToken();
 
 /* ------------------------------------------------------------------- boot */
 
