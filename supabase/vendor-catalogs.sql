@@ -65,6 +65,60 @@ grant select on public.vendor_secrets to service_role;
 grant select, insert, update, delete on public.vendor_catalogs to service_role;
 grant select, insert, update, delete on public.vendor_products to service_role;
 
+-- The Edge Function also auto-merges mirrored vendor products into the
+-- published catalog. It reads catalog_files and publishes through one atomic
+-- RPC so concurrent vendor webhooks cannot overwrite each other's changes.
+grant select on public.catalog_files to service_role;
+
+create or replace function public.publish_catalog(
+  p_sql text,
+  p_json text,
+  p_expected_sql_updated_at timestamptz,
+  p_expected_json_updated_at timestamptz
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_now timestamptz := now();
+  v_sql_ts timestamptz;
+  v_json_ts timestamptz;
+begin
+  -- Lock both rows first; a second concurrent publish waits here, then sees
+  -- the new timestamps and returns false so the Edge Function retries against
+  -- the latest catalog instead of clobbering the first publish.
+  select updated_at into v_sql_ts
+    from public.catalog_files where name = 'catalog.sql' for update;
+  select updated_at into v_json_ts
+    from public.catalog_files where name = 'catalog.json' for update;
+
+  if v_sql_ts is null or v_json_ts is null then
+    return false;
+  end if;
+  if v_sql_ts is distinct from p_expected_sql_updated_at
+     or v_json_ts is distinct from p_expected_json_updated_at then
+    return false;
+  end if;
+
+  update public.catalog_files
+     set content = p_sql, updated_at = v_now
+   where name = 'catalog.sql';
+  update public.catalog_files
+     set content = p_json, updated_at = v_now
+   where name = 'catalog.json';
+
+  insert into public.catalog_history (catalog_sql, catalog_json)
+  values (p_sql, p_json);
+  return true;
+end;
+$$;
+
+revoke all on function public.publish_catalog(text, text, timestamptz, timestamptz) from public;
+revoke all on function public.publish_catalog(text, text, timestamptz, timestamptz) from anon, authenticated;
+grant execute on function public.publish_catalog(text, text, timestamptz, timestamptz) to service_role;
+
 -- Add a vendor (the hash is generated from the raw secret - never store the
 -- secret itself). Template:
 --
