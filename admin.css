@@ -792,6 +792,32 @@ details > summary:hover { color: var(--accent); }
   color: var(--ink-accent);
 }
 
+/* Each GoatCounter site gets its own card, so the store's numbers can never
+   be read as the portfolio's. */
+.traffic__site {
+  margin-top: 22px;
+}
+
+.traffic__site:first-of-type { margin-top: 0; }
+
+.traffic__site-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+
+.traffic__site-head .subhead { margin: 0; }
+
+.traffic__host {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
 .traffic__tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -858,10 +884,12 @@ details > summary:hover { color: var(--accent); }
 .traffic__path {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* A path is a long unbroken URL: let it wrap anywhere rather than hiding
+     most of it behind an ellipsis. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
   font-size: 13.5px;
+  line-height: 1.35;
 }
 
 .traffic__count {

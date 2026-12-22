@@ -11,12 +11,12 @@
      read-only API, for the Traffic card), `img-src https:` because the editor
      previews whatever image URL the owner types, and inline style because
      admin.js builds the tint swatches and the traffic bars. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co https://mystore.goatcounter.com; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co https://mystore.goatcounter.com https://sikander.goatcounter.com; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#6B4B8F">
 <link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=113">
+<link rel="stylesheet" href="./admin.css?v=114">
 </head>
 <body>
 
@@ -326,8 +326,24 @@
         <span id="gc-status" class="status" role="status" aria-live="polite"></span>
       </div>
 
-      <div id="gc-stats" class="traffic__stats">
-        <p class="muted">Paste a token to load the stats.</p>
+      <div class="traffic__site">
+        <div class="traffic__site-head">
+          <h3 class="subhead">Alex Store</h3>
+          <span class="traffic__host">mystore.goatcounter.com</span>
+        </div>
+        <div id="gc-stats-store" class="traffic__stats">
+          <p class="muted">Paste a token to load the stats.</p>
+        </div>
+      </div>
+
+      <div class="traffic__site">
+        <div class="traffic__site-head">
+          <h3 class="subhead">Portfolio</h3>
+          <span class="traffic__host">sikander.goatcounter.com</span>
+        </div>
+        <div id="gc-stats-portfolio" class="traffic__stats">
+          <p class="muted">Paste a token to load the stats.</p>
+        </div>
       </div>
     </section>
 
@@ -436,11 +452,11 @@
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=113"></script>
-<script src="./supabase-config.js?v=113"></script>
-<script src="./db.js?v=113"></script>
-<script src="./common.js?v=113"></script>
-<script src="./search.js?v=113"></script>
-<script src="./admin.js?v=113"></script>
+<script src="./vendor/sql-wasm.js?v=114"></script>
+<script src="./supabase-config.js?v=114"></script>
+<script src="./db.js?v=114"></script>
+<script src="./common.js?v=114"></script>
+<script src="./search.js?v=114"></script>
+<script src="./admin.js?v=114"></script>
 </body>
 </html>

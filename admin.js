@@ -1582,11 +1582,16 @@ $('#vendor-list').addEventListener('click', (event) => {
 
 /* ---------------------------------------------------------------- traffic */
 /* GoatCounter stats. The API token is a secret: it is kept in this browser's
-   localStorage and sent only to mystore.goatcounter.com. */
+   localStorage and sent only to the two GoatCounter sites below. */
 
 const GC_TOKEN_KEY = 'alex-store.goatcounter-token';
 
-const GC_API = 'https://mystore.goatcounter.com/api/v0';
+// The two GoatCounter sites this admin reads. They are separate sites - the
+// portfolio's numbers are not inside the store's - so each gets its own block.
+const GC_SITES = [
+  { host: 'https://mystore.goatcounter.com', box: '#gc-stats-store' },
+  { host: 'https://sikander.goatcounter.com', box: '#gc-stats-portfolio' },
+];
 
 let gcRange = 'week';
 
@@ -1620,27 +1625,39 @@ function gcStart(range) {
 
 }
 
-async function gcFetch(path) {
+async function gcFetch(host, path) {
 
   const token = gcToken();
 
   if (!token) throw new Error('Add a GoatCounter API token first.');
 
-  const response = await fetch(GC_API + path, {
+  let response;
 
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+  try {
 
-  });
+    response = await fetch(host + '/api/v0' + path, {
+
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+
+    });
+
+  } catch (_) {
+
+    throw new Error(`Could not reach ${new URL(host).hostname}.`);
+
+  }
 
   if (response.status === 401) throw new Error('Token not accepted - check it in GoatCounter under your username > API.');
 
-  if (!response.ok) throw new Error(`GoatCounter answered ${response.status}.`);
+  if (response.status === 403) throw new Error(`This token cannot read ${new URL(host).hostname}.`);
+
+  if (!response.ok) throw new Error(`${new URL(host).hostname} answered ${response.status}.`);
 
   return response.json();
 
 }
 
-function renderTraffic(total, hits) {
+function renderTraffic(box, total, hits) {
 
   const days = Array.isArray(total.stats) ? total.stats : [];
 
@@ -1662,7 +1679,7 @@ function renderTraffic(total, hits) {
       <span class="traffic__count">${Number(hit.count) || 0}</span>
     </div>`).join('');
 
-  $('#gc-stats').innerHTML = `
+  box.innerHTML = `
     <div class="traffic__tiles">
       <div class="traffic__tile"><span class="traffic__num">${Number(total.total) || 0}</span><span class="traffic__label">Visits</span></div>
       <div class="traffic__tile"><span class="traffic__num">${Number(total.total_events) || 0}</span><span class="traffic__label">Events</span></div>
@@ -1676,15 +1693,15 @@ function renderTraffic(total, hits) {
 
 async function loadTraffic() {
 
-  const box = $('#gc-stats');
-
-  if (!box) return;
-
   $('#gc-token').value = gcToken();
+
+  const boxes = GC_SITES.map((site) => $(site.box));
 
   if (!gcToken()) {
 
-    box.innerHTML = '<p class="muted">Paste a token to load the stats.</p>';
+    boxes.forEach((box) => { box.innerHTML = '<p class="muted">Paste a token to load the stats.</p>'; });
+
+    $('#gc-status').textContent = '';
 
     return;
 
@@ -1696,28 +1713,36 @@ async function loadTraffic() {
 
   const query = `start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
 
-  box.innerHTML = '<p class="muted">Loading…</p>';
-
   $('#gc-status').textContent = 'Loading…';
 
-  try {
+  let loaded = 0;
 
-    const [total, hits] = await Promise.all([
-      gcFetch(`/stats/total?${query}`),
-      gcFetch(`/stats/hits?${query}&limit=8`),
-    ]);
+  await Promise.all(GC_SITES.map(async (site) => {
 
-    renderTraffic(total, hits);
+    const box = $(site.box);
 
-    $('#gc-status').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    box.innerHTML = '<p class="muted">Loading…</p>';
 
-  } catch (err) {
+    try {
 
-    box.innerHTML = `<p class="muted">${escapeHtml(err.message)}</p>`;
+      const [total, hits] = await Promise.all([
+        gcFetch(site.host, `/stats/total?${query}`),
+        gcFetch(site.host, `/stats/hits?${query}&limit=8`),
+      ]);
 
-    $('#gc-status').textContent = 'Could not load';
+      renderTraffic(box, total, hits);
 
-  }
+      loaded++;
+
+    } catch (err) {
+
+      box.innerHTML = `<p class="muted">${escapeHtml(err.message)}</p>`;
+
+    }
+
+  }));
+
+  $('#gc-status').textContent = loaded ? `Updated ${new Date().toLocaleTimeString()}` : 'Could not load';
 
 }
 
