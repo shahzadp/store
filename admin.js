@@ -1646,11 +1646,11 @@ function gcReadCache(site, range) {
 
 }
 
-function gcWriteCache(site, range, total, hits) {
+function gcWriteCache(site, range, total, hits, details) {
 
   try {
 
-    localStorage.setItem(gcCacheKey(site, range), JSON.stringify({ at: Date.now(), total, hits }));
+    localStorage.setItem(gcCacheKey(site, range), JSON.stringify({ at: Date.now(), total, hits, details }));
 
   } catch (_) { /* full or private: the live request still works */ }
 
@@ -1676,21 +1676,31 @@ async function gcFetch(host, path) {
 
   let response;
 
-  try {
+  for (let attempt = 0; ; attempt++) {
 
-    response = await fetch(GC_PROXY, {
+    try {
 
-      method: 'POST',
+      response = await fetch(GC_PROXY, {
 
-      headers: { 'Content-Type': 'application/json', 'x-goatcounter-token': token },
+        method: 'POST',
 
-      body: JSON.stringify({ host: new URL(host).hostname, path }),
+        headers: { 'Content-Type': 'application/json', 'x-goatcounter-token': token },
 
-    });
+        body: JSON.stringify({ host: new URL(host).hostname, path }),
 
-  } catch (_) {
+      });
 
-    throw new Error('Could not reach the stats service. Check your connection and try again.');
+    } catch (_) {
+
+      throw new Error('Could not reach the stats service. Check your connection and try again.');
+
+    }
+
+    // GoatCounter allows four requests a second. Back off rather than
+    // dropping a whole section when the panel asks for several at once.
+    if (response.status !== 429 || attempt >= 2) break;
+
+    await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
 
   }
 
@@ -1710,7 +1720,34 @@ async function gcFetch(host, path) {
 
 }
 
-function renderTraffic(box, total, hits, stamp = '') {
+/** Runs several stats requests one after another, staying under the rate limit. */
+async function gcSeries(host, paths) {
+
+  const out = [];
+
+  for (const path of paths) out.push(await gcFetch(host, path));
+
+  return out;
+
+}
+
+/** One small list of a GoatCounter breakdown (country, browser, referrer). */
+function trafficDetail(title, rows) {
+
+  const items = (Array.isArray(rows) ? rows : []).slice(0, 6).map((row) => `
+    <div class="traffic__page">
+      <span class="traffic__path">${escapeHtml(row.name || 'Unknown')}</span>
+      <span class="traffic__count">${Number(row.count) || 0}</span>
+    </div>`).join('');
+
+  return `<div class="traffic__detail">
+    <h4 class="traffic__detail-title">${escapeHtml(title)}</h4>
+    ${items || '<p class="muted">Nothing in this range.</p>'}
+  </div>`;
+
+}
+
+function renderTraffic(box, total, hits, details = {}, stamp = '') {
 
   const days = Array.isArray(total.stats) ? total.stats : [];
 
@@ -1741,6 +1778,11 @@ function renderTraffic(box, total, hits, stamp = '') {
     ${bars ? `<div class="traffic__chart" aria-hidden="true">${bars}</div>` : ''}
     <h3 class="subhead">Top pages</h3>
     ${pages || '<p class="muted">No pageviews in this range.</p>'}
+    <div class="traffic__details">
+      ${trafficDetail('Countries', details.locations && details.locations.stats)}
+      ${trafficDetail('Browsers', details.browsers && details.browsers.stats)}
+      ${trafficDetail('Referrers', details.referrers && details.referrers.stats)}
+    </div>
     ${stamp ? `<p class="traffic__stamp">${escapeHtml(stamp)}</p>` : ''}`;
 
 }
@@ -1783,7 +1825,7 @@ async function loadTraffic() {
 
       // Show the last good numbers at once, then refresh them behind the
       // same view. A dead network no longer leaves the panel blank.
-      renderTraffic(box, saved.total, saved.hits, `Saved ${new Date(saved.at).toLocaleString()}`);
+      renderTraffic(box, saved.total, saved.hits, saved.details || {}, `Saved ${new Date(saved.at).toLocaleString()}`);
 
       shownSaved++;
 
@@ -1795,14 +1837,19 @@ async function loadTraffic() {
 
     try {
 
-      const [total, hits] = await Promise.all([
-        gcFetch(site.host, `/stats/total?${query}`),
-        gcFetch(site.host, `/stats/hits?${query}&limit=8`),
+      const [total, hits, locations, browsers, referrers] = await gcSeries(site.host, [
+        `/stats/total?${query}`,
+        `/stats/hits?${query}&limit=8`,
+        `/stats/locations?${query}&limit=6`,
+        `/stats/browsers?${query}&limit=6`,
+        `/stats/toprefs?${query}&limit=6`,
       ]);
 
-      gcWriteCache(site, gcRange, total, hits);
+      const details = { locations, browsers, referrers };
 
-      renderTraffic(box, total, hits, `Updated ${new Date().toLocaleTimeString()}`);
+      gcWriteCache(site, gcRange, total, hits, details);
+
+      renderTraffic(box, total, hits, details, `Updated ${new Date().toLocaleTimeString()}`);
 
       loaded++;
 
