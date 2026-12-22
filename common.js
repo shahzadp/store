@@ -61,13 +61,56 @@ const Store = (() => {
     );
   }
 
-  /** wa.me deep link with a prefilled message. */
-  function whatsappLink(message) {
-    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  /** Finds the vendor profile whose name matches a product's vendor tag. */
+  function vendorProfileFor(name) {
+    const key = String(name || '').trim().toLowerCase();
+    if (!key || typeof Catalog === 'undefined' || !Catalog.listVendors) return null;
+    return (
+      Catalog.listVendors().find(
+        (vendor) => String(vendor.name || '').trim().toLowerCase() === key,
+      ) || null
+    );
+  }
+
+  /** Digits-only WhatsApp number from a vendor profile, or "" when unset. */
+  function vendorWhatsappNumber(vendor) {
+    return vendor && vendor.whatsapp
+      ? String(vendor.whatsapp).replace(/[^0-9]/g, '')
+      : '';
+  }
+
+  /** wa.me deep link with a prefilled message. Defaults to the store number. */
+  function whatsappLink(message, number) {
+    const digits = String(number || whatsappNumber).replace(/[^0-9]/g, '') || whatsappNumber;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
   }
 
   function generalLink() {
     return whatsappLink(`Hi ${storeName}! I have a question about your products.`);
+  }
+
+  /**
+   * The greeting behind a vendor profile's "Contact on WhatsApp" button.
+   * Uses the number on that vendor's profile and names the vendor, so the
+   * shopkeeper knows which shop the chat is about before reading anything.
+   */
+  function vendorContactLink(vendor) {
+    const number = vendorWhatsappNumber(vendor);
+    if (!vendor || !number) return generalLink();
+    return whatsappLink(
+      `Assalam-o-Alaikum, ${String(vendor.name || '').trim()} se order karna hai.`,
+      number,
+    );
+  }
+
+  /** The pack-size line an imported vendor product carries in its specs. */
+  function productPieces(product) {
+    const pairs =
+      typeof Catalog !== 'undefined' && Catalog.specPairs
+        ? Catalog.specPairs(product.specs)
+        : [];
+    const match = pairs.find(([label]) => String(label).toLowerCase() === 'pieces');
+    return match ? match[1] : product.description || '';
   }
 
   /**
@@ -78,8 +121,30 @@ const Store = (() => {
    * option is silence, not a "no" the shopkeeper has to read past. A chosen
    * surcharge is stated on that line ("(+ Rs 100)"); the price shown on the
    * page stays the base price, while the buy button shows the running total.
+   *
+   * Products tagged with a vendor that has its own WhatsApp number go to that
+   * number. Mughal Pakwan's live shop uses its own short order line (item,
+   * pack size, rupee price), so their products keep that same message here.
    */
   function productLink(product, selections) {
+    const vendor = product.vendor ? vendorProfileFor(product.vendor) : null;
+    const vendorNumber = vendorWhatsappNumber(vendor);
+    const number = vendorNumber || whatsappNumber;
+
+    if (
+      vendor &&
+      vendorNumber &&
+      String(vendor.name || '').trim().toLowerCase() === 'mughal pakwan'
+    ) {
+      const pieces = productPieces(product);
+      const rupees = Number(product.price_cents) / 100;
+      const price = Number.isFinite(rupees) ? String(rupees) : '';
+      return whatsappLink(
+        `Assalam-o-Alaikum, I want to order ${product.name} (${pieces}) - Rs ${price}`,
+        number,
+      );
+    }
+
     const lines = [
       `Hi ${storeName}! I'd like to order:`,
       '',
@@ -99,7 +164,7 @@ const Store = (() => {
 
     lines.push('', 'Is it available?');
 
-    return whatsappLink(lines.join('\n'));
+    return whatsappLink(lines.join('\n'), number);
   }
 
   function escapeHtml(value) {
@@ -609,6 +674,7 @@ const Store = (() => {
     priceHtml,
     whatsappLink,
     generalLink,
+    vendorContactLink,
     productLink,
     escapeHtml,
     productCard,

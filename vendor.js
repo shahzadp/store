@@ -47,7 +47,7 @@ async function start() {
   const stats = `${products.length} ${products.length === 1 ? 'product' : 'products'}`;
 
   const whatsapp = vendor && vendor.whatsapp
-    ? `<a class="btn btn-solid" href="https://wa.me/${encodeURIComponent(vendor.whatsapp)}" target="_blank" rel="noopener">Contact on WhatsApp</a>`
+    ? `<a class="btn btn-solid" href="${Store.escapeHtml(Store.vendorContactLink(vendor))}" target="_blank" rel="noopener">Contact on WhatsApp</a>`
     : '';
 
   const hearted = Store.isVendorSaved(name);
