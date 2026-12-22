@@ -1,0 +1,73 @@
+-- ════════════════════════════════════════════════════════════════════════════
+--  Vendor catalog pipeline - run once in the STORE's Supabase project
+--  (SQL Editor → New query → Run). Safe to re-run.
+--
+--  vendor_catalogs: each vendor's latest published catalog, written by the
+--    `vendor-catalog` Edge Function when that vendor's webhook fires.
+--  vendor_secrets: one shared secret per vendor, stored only as a SHA-256
+--    hash. The secret identifies the vendor, so a webhook cannot claim to be
+--    someone else. No policy = only the service role (the function) can read.
+-- ════════════════════════════════════════════════════════════════════════════
+
+create table if not exists public.vendor_catalogs (
+  vendor      text        primary key,
+  catalog_sql text        not null,
+  updated_at  timestamptz not null default now()
+);
+
+alter table public.vendor_catalogs enable row level security;
+
+drop policy if exists "Anyone can read vendor catalogs" on public.vendor_catalogs;
+create policy "Anyone can read vendor catalogs"
+  on public.vendor_catalogs for select
+  using (true);
+
+grant select on public.vendor_catalogs to anon, authenticated;
+
+create table if not exists public.vendor_secrets (
+  vendor      text        primary key,
+  secret_hash text        not null unique,
+  created_at  timestamptz not null default now()
+);
+
+alter table public.vendor_secrets enable row level security;
+
+-- Deliberately no policies: only the service role (the Edge Function) reads it.
+
+-- Vendors whose shop is the simple products schema (like Mughal Pakwan): each
+-- product row is mirrored here, keyed by its id in the vendor's own project.
+create table if not exists public.vendor_products (
+  vendor      text        not null,
+  source_id   text        not null,
+  name        text        not null default '',
+  pieces      text        not null default '',
+  price_paisa bigint      not null default 0,
+  photo_url   text,
+  in_stock    boolean     not null default true,
+  updated_at  timestamptz not null default now(),
+  primary key (vendor, source_id)
+);
+
+alter table public.vendor_products enable row level security;
+
+drop policy if exists "Anyone can read vendor products" on public.vendor_products;
+create policy "Anyone can read vendor products"
+  on public.vendor_products for select
+  using (true);
+
+grant select on public.vendor_products to anon, authenticated;
+
+-- The Edge Function authenticates as service_role and writes these tables.
+-- Tables created in the SQL editor do not automatically carry the default
+-- grants, so without these the receiver gets "permission denied".
+grant usage on schema public to service_role;
+grant select on public.vendor_secrets to service_role;
+grant select, insert, update, delete on public.vendor_catalogs to service_role;
+grant select, insert, update, delete on public.vendor_products to service_role;
+
+-- Add a vendor (the hash is generated from the raw secret - never store the
+-- secret itself). Template:
+--
+--   insert into public.vendor_secrets (vendor, secret_hash)
+--   values ('Vendor Name', '<sha256 hex of the secret>')
+--   on conflict (vendor) do update set secret_hash = excluded.secret_hash;
