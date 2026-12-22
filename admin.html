@@ -6,16 +6,17 @@
 <title>Catalog of Alex Store</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Catalog editor for Alex Store.">
-<!-- Same policy as the storefront (src/_layout.html), with two deliberate
-     differences: no analytics origins, and `img-src https:` because the editor
-     previews whatever image URL the owner types. Inline style stays allowed
-     for the tint swatches admin.js builds. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
+<!-- Same policy as the storefront (src/_layout.html), with three deliberate
+     differences: the analytics script is not loaded here (only GoatCounter's
+     read-only API, for the Traffic card), `img-src https:` because the editor
+     previews whatever image URL the owner types, and inline style because
+     admin.js builds the tint swatches and the traffic bars. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co https://mystore.goatcounter.com; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#6B4B8F">
 <link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=112">
+<link rel="stylesheet" href="./admin.css?v=113">
 </head>
 <body>
 
@@ -33,6 +34,7 @@
     <button type="button" data-jump="products-card">Products</button>
     <button type="button" data-jump="collections-card">Collections</button>
     <button type="button" data-jump="vendors-card">Vendors</button>
+    <button type="button" data-jump="traffic-card">Traffic</button>
     <button type="button" data-jump="advanced">Advanced</button>
   </nav>
 </header>
@@ -296,6 +298,39 @@
       <div id="vendor-list" class="list"><p class="muted">Loadingâ€¦</p></div>
     </section>
 
+    <!-- Traffic -->
+    <section class="card" id="traffic-card">
+      <h2>Traffic</h2>
+      <p class="muted">
+        GoatCounter &mdash; the same analytics the storefront uses. The token
+        stays in this browser and is sent only to GoatCounter.
+      </p>
+
+      <div class="field field--wide">
+        <label for="gc-token">API token</label>
+        <div class="field-inline">
+          <input id="gc-token" type="password" autocomplete="off" spellcheck="false"
+                 placeholder="Paste a token from GoatCounter &rarr; API">
+          <button class="btn btn-solid" type="button" id="gc-save">Save</button>
+          <button class="btn btn-ghost" type="button" id="gc-clear">Clear</button>
+        </div>
+        <small>Create one in GoatCounter under your username &rarr; API.</small>
+      </div>
+
+      <div class="traffic__head">
+        <div class="traffic__range" role="group" aria-label="Date range">
+          <button class="btn btn-ghost" type="button" data-range="today">Today</button>
+          <button class="btn btn-ghost is-on" type="button" data-range="week">7 days</button>
+          <button class="btn btn-ghost" type="button" data-range="month">30 days</button>
+        </div>
+        <span id="gc-status" class="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="gc-stats" class="traffic__stats">
+        <p class="muted">Paste a token to load the stats.</p>
+      </div>
+    </section>
+
     <!-- Advanced: everything that is not part of the daily flow -->
     <section class="card" id="advanced">
       <h2>Advanced</h2>
@@ -401,11 +436,11 @@
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=112"></script>
-<script src="./supabase-config.js?v=112"></script>
-<script src="./db.js?v=112"></script>
-<script src="./common.js?v=112"></script>
-<script src="./search.js?v=112"></script>
-<script src="./admin.js?v=112"></script>
+<script src="./vendor/sql-wasm.js?v=113"></script>
+<script src="./supabase-config.js?v=113"></script>
+<script src="./db.js?v=113"></script>
+<script src="./common.js?v=113"></script>
+<script src="./search.js?v=113"></script>
+<script src="./admin.js?v=113"></script>
 </body>
 </html>

@@ -1157,7 +1157,7 @@ const Cloud = (() => {
   return { ready, load, save, clear, valid, signIn, publish, history, restore, remove, uploadImage, get session() { return session; } };
 })();
 
-const ADMIN_PANELS = ['products-card', 'collections-card', 'vendors-card', 'advanced'];
+const ADMIN_PANELS = ['products-card', 'collections-card', 'vendors-card', 'traffic-card', 'advanced'];
 
 function selectPanel(id) {
 
@@ -1177,6 +1177,10 @@ function selectPanel(id) {
     button.setAttribute('aria-current', String(button.dataset.jump === id));
 
   });
+
+  // The stats cost a network round trip, so they load when the panel is
+  // opened rather than on every page load.
+  if (id === 'traffic-card') loadTraffic();
 
   window.scrollTo({ top: 0 });
 
@@ -1573,6 +1577,183 @@ $('#vendor-list').addEventListener('click', (event) => {
   $('#v-cancel').hidden = false;
 
   $('#v-description').focus();
+
+});
+
+/* ---------------------------------------------------------------- traffic */
+/* GoatCounter stats. The API token is a secret: it is kept in this browser's
+   localStorage and sent only to mystore.goatcounter.com. */
+
+const GC_TOKEN_KEY = 'alex-store.goatcounter-token';
+
+const GC_API = 'https://mystore.goatcounter.com/api/v0';
+
+let gcRange = 'week';
+
+function gcToken() {
+
+  try { return localStorage.getItem(GC_TOKEN_KEY) || ''; } catch (_) { return ''; }
+
+}
+
+function gcSaveToken(value) {
+
+  try {
+
+    if (value) localStorage.setItem(GC_TOKEN_KEY, value);
+
+    else localStorage.removeItem(GC_TOKEN_KEY);
+
+  } catch (_) { /* private mode: the field still works for this visit */ }
+
+}
+
+function gcStart(range) {
+
+  const date = new Date();
+
+  if (range === 'today') date.setHours(0, 0, 0, 0);
+
+  else date.setDate(date.getDate() - (range === 'month' ? 30 : 7));
+
+  return date;
+
+}
+
+async function gcFetch(path) {
+
+  const token = gcToken();
+
+  if (!token) throw new Error('Add a GoatCounter API token first.');
+
+  const response = await fetch(GC_API + path, {
+
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+
+  });
+
+  if (response.status === 401) throw new Error('Token not accepted - check it in GoatCounter under your username > API.');
+
+  if (!response.ok) throw new Error(`GoatCounter answered ${response.status}.`);
+
+  return response.json();
+
+}
+
+function renderTraffic(total, hits) {
+
+  const days = Array.isArray(total.stats) ? total.stats : [];
+
+  const max = Math.max(1, ...days.map((day) => Number(day.daily) || 0));
+
+  const bars = days.map((day) => {
+
+    const count = Number(day.daily) || 0;
+
+    const height = Math.max(3, Math.round((count / max) * 100));
+
+    return `<span class="traffic__bar" style="height:${height}%" title="${escapeHtml(day.day || '')}: ${count}"></span>`;
+
+  }).join('');
+
+  const pages = (Array.isArray(hits.hits) ? hits.hits : []).map((hit) => `
+    <div class="traffic__page">
+      <span class="traffic__path" title="${escapeHtml(hit.path || '')}">${escapeHtml(hit.path || '/')}</span>
+      <span class="traffic__count">${Number(hit.count) || 0}</span>
+    </div>`).join('');
+
+  $('#gc-stats').innerHTML = `
+    <div class="traffic__tiles">
+      <div class="traffic__tile"><span class="traffic__num">${Number(total.total) || 0}</span><span class="traffic__label">Visits</span></div>
+      <div class="traffic__tile"><span class="traffic__num">${Number(total.total_events) || 0}</span><span class="traffic__label">Events</span></div>
+      <div class="traffic__tile"><span class="traffic__num">${Number(hits.total) || 0}</span><span class="traffic__label">Visits on listed pages</span></div>
+    </div>
+    ${bars ? `<div class="traffic__chart" aria-hidden="true">${bars}</div>` : ''}
+    <h3 class="subhead">Top pages</h3>
+    ${pages || '<p class="muted">No pageviews in this range.</p>'}`;
+
+}
+
+async function loadTraffic() {
+
+  const box = $('#gc-stats');
+
+  if (!box) return;
+
+  $('#gc-token').value = gcToken();
+
+  if (!gcToken()) {
+
+    box.innerHTML = '<p class="muted">Paste a token to load the stats.</p>';
+
+    return;
+
+  }
+
+  const start = gcStart(gcRange).toISOString();
+
+  const end = new Date().toISOString();
+
+  const query = `start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
+
+  box.innerHTML = '<p class="muted">Loading…</p>';
+
+  $('#gc-status').textContent = 'Loading…';
+
+  try {
+
+    const [total, hits] = await Promise.all([
+      gcFetch(`/stats/total?${query}`),
+      gcFetch(`/stats/hits?${query}&limit=8`),
+    ]);
+
+    renderTraffic(total, hits);
+
+    $('#gc-status').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+
+  } catch (err) {
+
+    box.innerHTML = `<p class="muted">${escapeHtml(err.message)}</p>`;
+
+    $('#gc-status').textContent = 'Could not load';
+
+  }
+
+}
+
+$('#gc-save').addEventListener('click', () => {
+
+  gcSaveToken($('#gc-token').value.trim());
+
+  loadTraffic();
+
+});
+
+$('#gc-clear').addEventListener('click', () => {
+
+  gcSaveToken('');
+
+  $('#gc-token').value = '';
+
+  loadTraffic();
+
+});
+
+document.querySelectorAll('#traffic-card [data-range]').forEach((button) => {
+
+  button.addEventListener('click', () => {
+
+    gcRange = button.dataset.range;
+
+    document.querySelectorAll('#traffic-card [data-range]').forEach((other) => {
+
+      other.classList.toggle('is-on', other === button);
+
+    });
+
+    loadTraffic();
+
+  });
 
 });
 
