@@ -854,7 +854,7 @@ function withRefundPolicy(text) {
       tint: c.tint || null,
     }));
 
-    const vendors = all('SELECT * FROM vendors ORDER BY sort_order ASC, name ASC').map((v) => ({
+    const vendors = all('SELECT * FROM vendors ORDER BY sort_order ASC, id ASC').map((v) => ({
       name: v.name,
       description: v.description,
       image_url: v.image_url || null,
@@ -1019,7 +1019,7 @@ function withRefundPolicy(text) {
   /* ------------------------------------------------------------- vendors */
 
   function listVendors() {
-    return all('SELECT * FROM vendors ORDER BY sort_order ASC, name ASC');
+    return all('SELECT * FROM vendors ORDER BY sort_order ASC, id ASC');
   }
 
   /** Vendor profiles are editorial, like collections: a name and some trust copy. */
@@ -1065,6 +1065,12 @@ function withRefundPolicy(text) {
     if (one('SELECT id FROM vendors WHERE name = ?', [value.name])) {
       return { ok: false, errors: { name: 'Already in use' } };
     }
+    // A new vendor goes after the ones already there, so the row keeps the
+    // order the shopkeeper added them in rather than jumping to the front.
+    if (input.sort_order === undefined || input.sort_order === null || input.sort_order === '') {
+      const next = one('SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM vendors');
+      value.sort_order = next ? next.n : 0;
+    }
     run(
       'INSERT INTO vendors (name, description, image_url, whatsapp, link_url, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
       [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.sort_order],
@@ -1079,7 +1085,12 @@ function withRefundPolicy(text) {
     if (one('SELECT id FROM vendors WHERE name = ? AND id <> ?', [value.name, id])) {
       return { ok: false, errors: { name: 'Already in use' } };
     }
-    const old = one('SELECT name FROM vendors WHERE id = ?', [id]);
+    const old = one('SELECT name, sort_order FROM vendors WHERE id = ?', [id]);
+    // The admin form edits what a vendor is, not where it sits in the row:
+    // an edit must not quietly move it.
+    if (old && (input.sort_order === undefined || input.sort_order === null || input.sort_order === '')) {
+      value.sort_order = old.sort_order;
+    }
     run(
       'UPDATE vendors SET name = ?, description = ?, image_url = ?, whatsapp = ?, link_url = ?, sort_order = ? WHERE id = ?',
       [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.sort_order, id],

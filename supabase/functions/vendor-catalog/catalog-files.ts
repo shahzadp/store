@@ -222,10 +222,13 @@ export function generateCatalogSql(
     )
     .join(',\n');
 
+  // sort_order follows the order of the array, which is the order the vendor
+  // row is drawn in. The Edge Function regenerates this file on every vendor
+  // webhook, so a hardcoded 0 here would silently undo a reorder.
   const vendorLines = vendorRows
     .map(
-      (v) =>
-        `  (${escapeSql(v.name)}, ${escapeSql(v.description ?? '')}, ${escapeSql(v.image_url ?? null)}, ${escapeSql(v.whatsapp ?? '')}, ${escapeSql(v.link_url ?? null)}, 0)`,
+      (v, i) =>
+        `  (${escapeSql(v.name)}, ${escapeSql(v.description ?? '')}, ${escapeSql(v.image_url ?? null)}, ${escapeSql(v.whatsapp ?? '')}, ${escapeSql(v.link_url ?? null)}, ${(i + 1) * 10})`,
     )
     .join(',\n');
 
