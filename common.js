@@ -103,6 +103,52 @@ const Store = (() => {
     );
   }
 
+  /**
+   * A vendor's public profile link, prettified for display.
+   *
+   * The stored value is a full https URL (tracking query and all); the card
+   * should never print that raw. Known networks become a platform name and a
+   * handle, e.g. "TikTok" / "@mughal.pakwan.fro"; any other site shows its
+   * host. Returns null for a missing or non-http(s) value.
+   */
+  function vendorLinkMeta(url) {
+    const raw = typeof url === 'string' ? url.trim() : '';
+    if (!raw || !/^https?:\/\//i.test(raw)) return null;
+    let parsed;
+    try {
+      parsed = new URL(raw);
+    } catch (_) {
+      return null;
+    }
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    const atHandle = (value) => {
+      const clean = String(value || '').replace(/^@/, '').trim();
+      return clean ? `@${clean}` : '';
+    };
+    let platform = host;
+    let handle = '';
+    if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) {
+      platform = 'TikTok';
+      handle = atHandle(segments.find((s) => s.startsWith('@')) || '');
+    } else if (host === 'instagram.com' || host.endsWith('.instagram.com')) {
+      platform = 'Instagram';
+      handle = atHandle(segments[0] || '');
+    } else if (host === 'facebook.com' || host.endsWith('.facebook.com')) {
+      platform = 'Facebook';
+      handle = segments[0] && segments[0] !== 'profile.php' ? atHandle(segments[0]) : '';
+    } else if (host === 'youtube.com' || host.endsWith('.youtube.com')) {
+      platform = 'YouTube';
+      handle = atHandle(segments.find((s) => s.startsWith('@')) || '');
+    } else if (host === 'x.com' || host === 'twitter.com') {
+      platform = host === 'x.com' ? 'X' : 'Twitter';
+      handle = atHandle(segments[0] || '');
+    } else if (platform) {
+      platform = platform.charAt(0).toUpperCase() + platform.slice(1);
+    }
+    return { url: raw, platform, handle, label: handle || platform };
+  }
+
   /** The pack-size line an imported vendor product carries in its specs. */
   function productPieces(product) {
     const pairs =
@@ -675,6 +721,7 @@ const Store = (() => {
     whatsappLink,
     generalLink,
     vendorContactLink,
+    vendorLinkMeta,
     productLink,
     escapeHtml,
     productCard,

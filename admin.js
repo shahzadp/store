@@ -1380,7 +1380,7 @@ function renderVendors() {
     const name = p.vendor || '';
     if (!name) return;
     if (!byName.has(name)) {
-      byName.set(name, { id: null, name, description: '', image_url: null, whatsapp: '', sort_order: 0, products: 0 });
+      byName.set(name, { id: null, name, description: '', image_url: null, whatsapp: '', link_url: null, sort_order: 0, products: 0 });
     }
     byName.get(name).products += 1;
   });
@@ -1444,6 +1444,8 @@ function fillVendorForm(vendor) {
 
   $('#v-wa').value = vendor.whatsapp || '';
 
+  $('#v-link').value = vendor.link_url || '';
+
   $('#v-description').value = vendor.description || '';
 
   $('#v-image').value = vendor.image_url || '';
@@ -1473,6 +1475,8 @@ $('#vendor-form').addEventListener('submit', (event) => {
     image_url: $('#v-image').value,
 
     whatsapp: $('#v-wa').value,
+
+    link_url: $('#v-link').value,
 
   };
 

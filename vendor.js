@@ -50,6 +50,27 @@ async function start() {
     ? `<a class="btn btn-solid" href="${Store.escapeHtml(Store.vendorContactLink(vendor))}" target="_blank" rel="noopener">Contact on WhatsApp</a>`
     : '';
 
+  // A vendor's public profile, if set: never the raw URL, just the platform
+  // and handle in a tappable pill beside the contact button.
+  const link = vendor ? Store.vendorLinkMeta(vendor.link_url) : null;
+  const social = link
+    ? `<a class="vendor-card__social" href="${Store.escapeHtml(link.url)}" target="_blank" rel="noopener"
+          aria-label="${Store.escapeHtml(`${name} on ${link.platform}${link.handle ? ` (${link.handle})` : ''}`)}">
+        <span class="vendor-card__social-badge" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+        </span>
+        <span class="vendor-card__social-copy">
+          <span class="vendor-card__social-platform">${Store.escapeHtml(link.platform)}</span>
+          ${link.handle ? `<span class="vendor-card__social-handle">${Store.escapeHtml(link.handle)}</span>` : ''}
+        </span>
+        <svg class="vendor-card__social-go" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
+      </a>`
+    : '';
+
+  const actions = whatsapp || social
+    ? `<div class="vendor-card__actions">${whatsapp}${social}</div>`
+    : '';
+
   const hearted = Store.isVendorSaved(name);
 
   const heart = `
@@ -71,7 +92,7 @@ async function start() {
       </div>
       <div class="vendor-card__meta">${Store.escapeHtml(stats)}</div>
       ${vendor && vendor.description ? `<p class="vendor-card__desc">${Store.escapeHtml(vendor.description)}</p>` : ''}
-      ${whatsapp}
+      ${actions}
     </div>`;
 
   box.innerHTML = products.length

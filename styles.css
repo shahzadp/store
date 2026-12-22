@@ -2948,6 +2948,84 @@ body.quickview-open {
   color: var(--ink-body);
 }
 
+.vendor-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Vendor profile link: a pill with a small platform badge, the platform name
+   and the handle. It hides tracking parameters and never prints the raw URL. */
+.vendor-card__social {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 5px 13px 5px 6px;
+  background: var(--surface-light);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.vendor-card__social:hover {
+  border-color: var(--ink-accent);
+  background: var(--section);
+  color: var(--ink-accent);
+}
+
+.vendor-card__social:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.vendor-card__social-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ink-on-dark);
+}
+
+.vendor-card__social:hover .vendor-card__social-badge {
+  background: var(--ink-accent);
+}
+
+.vendor-card__social-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.vendor-card__social-platform {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.vendor-card__social-handle {
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.vendor-card__social-go {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.vendor-card__social:hover .vendor-card__social-go {
+  color: inherit;
+}
+
 @media (min-width: 720px) {
   .vendor-card {
     grid-template-columns: 132px minmax(0, 1fr);
