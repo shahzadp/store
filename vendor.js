@@ -71,6 +71,18 @@ async function start() {
     ? `<div class="vendor-card__actions">${whatsapp}${social}</div>`
     : '';
 
+  // A check mark is a claim, so only the two tiers the admin can set render.
+  const check = vendor && (vendor.verified === 'gold' || vendor.verified === 'blue')
+    ? `<span class="vendor-check vendor-check--${vendor.verified}" role="img"
+             aria-label="${vendor.verified === 'gold' ? 'Gold verified' : 'Verified'}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="currentColor"></circle>
+          <path d="m7.5 12 3 3 6-6" fill="none" stroke="#fff" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </span>`
+    : '';
+
   const hearted = Store.isVendorSaved(name);
 
   const heart = `
@@ -87,7 +99,7 @@ async function start() {
     ${media}
     <div class="vendor-card__body">
       <div class="vendor-card__top">
-        <h1 class="vendor-card__name">${Store.escapeHtml(name)}</h1>
+        <h1 class="vendor-card__name">${Store.escapeHtml(name)}${check}</h1>
         ${heart}
       </div>
       <div class="vendor-card__meta">${Store.escapeHtml(stats)}</div>

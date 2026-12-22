@@ -63,9 +63,10 @@ const Catalog = (() => {
     try { db.run("UPDATE products SET vendor = supplier WHERE (vendor IS NULL OR vendor = '') AND supplier IS NOT NULL AND supplier != ''"); } catch (err) { /* no supplier column */ }
 
     // Vendors arrived later: older published catalogs get the table in memory.
-    db.run("CREATE TABLE IF NOT EXISTS vendors (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, description TEXT NOT NULL DEFAULT '', image_url TEXT, whatsapp TEXT, link_url TEXT, sort_order INTEGER NOT NULL DEFAULT 0)");
-    // Older published catalogs predate the vendor's profile link.
+    db.run("CREATE TABLE IF NOT EXISTS vendors (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, description TEXT NOT NULL DEFAULT '', image_url TEXT, whatsapp TEXT, link_url TEXT, verified TEXT, sort_order INTEGER NOT NULL DEFAULT 0)");
+    // Older published catalogs predate the vendor's profile link and check mark.
     try { db.run("ALTER TABLE vendors ADD COLUMN link_url TEXT"); } catch (err) { /* already present */ }
+    try { db.run("ALTER TABLE vendors ADD COLUMN verified TEXT"); } catch (err) { /* already present */ }
 
     // Guard against a malformed catalog silently producing an empty site.
     const { count } = one('SELECT COUNT(*) AS count FROM products');
@@ -162,20 +163,21 @@ const Catalog = (() => {
     const vendorLines = vendorRows
       .map(
         (v) =>
-          `  (${escape(v.name)}, ${escape(v.description)}, ${escape(v.image_url)}, ${escape(v.whatsapp)}, ${escape(v.link_url ?? null)}, ${v.sort_order})`,
+          `  (${escape(v.name)}, ${escape(v.description)}, ${escape(v.image_url)}, ${escape(v.whatsapp)}, ${escape(v.link_url ?? null)}, ${escape(v.verified ?? null)}, ${v.sort_order})`,
       )
       .join(',\n');
 
     // An empty VALUES list would be a syntax error, so the whole statement
     // disappears when there is no vendor profile yet.
     const vendorBlock = vendorRows.length
-      ? `INSERT INTO vendors (name, description, image_url, whatsapp, link_url, sort_order) VALUES
+      ? `INSERT INTO vendors (name, description, image_url, whatsapp, link_url, verified, sort_order) VALUES
 ${vendorLines}
 ON CONFLICT (name) DO UPDATE SET
   description = excluded.description,
   image_url   = excluded.image_url,
   whatsapp    = excluded.whatsapp,
   link_url    = excluded.link_url,
+  verified    = excluded.verified,
   sort_order  = excluded.sort_order;
 `
       : '';
@@ -246,6 +248,7 @@ CREATE TABLE IF NOT EXISTS vendors (
   image_url   TEXT,
   whatsapp    TEXT,
   link_url    TEXT,
+  verified    TEXT,
   sort_order  INTEGER NOT NULL DEFAULT 0
 );
 
@@ -860,6 +863,7 @@ function withRefundPolicy(text) {
       image_url: v.image_url || null,
       whatsapp: v.whatsapp || '',
       link_url: v.link_url || null,
+      verified: v.verified || null,
     }));
 
     return JSON.stringify(
@@ -1041,6 +1045,12 @@ function withRefundPolicy(text) {
     if (linkUrl && linkUrl.length > 500) errors.link_url = 'Max 500 characters';
     if (linkUrl && !/^https?:\/\//i.test(linkUrl)) errors.link_url = 'Must be an http(s) URL';
 
+    // A check mark is a claim about the vendor, so only two named tiers exist.
+    const verifiedRaw =
+      typeof input.verified === 'string' ? input.verified.trim().toLowerCase() : '';
+    const verified = ['gold', 'blue'].includes(verifiedRaw) ? verifiedRaw : null;
+    if (verifiedRaw && !verified) errors.verified = 'Choose gold, blue or none';
+
     const whatsapp =
       typeof input.whatsapp === 'string' ? input.whatsapp.replace(/[^0-9]/g, '') : '';
 
@@ -1054,6 +1064,7 @@ function withRefundPolicy(text) {
         image_url: imageUrl,
         whatsapp,
         link_url: linkUrl,
+        verified,
         sort_order: Number.isInteger(Number(input.sort_order)) ? Number(input.sort_order) : 0,
       },
     };
@@ -1072,8 +1083,8 @@ function withRefundPolicy(text) {
       value.sort_order = next ? next.n : 0;
     }
     run(
-      'INSERT INTO vendors (name, description, image_url, whatsapp, link_url, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
-      [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.sort_order],
+      'INSERT INTO vendors (name, description, image_url, whatsapp, link_url, verified, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.verified, value.sort_order],
     );
     saveDraft();
     return { ok: true, value };
@@ -1092,8 +1103,8 @@ function withRefundPolicy(text) {
       value.sort_order = old.sort_order;
     }
     run(
-      'UPDATE vendors SET name = ?, description = ?, image_url = ?, whatsapp = ?, link_url = ?, sort_order = ? WHERE id = ?',
-      [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.sort_order, id],
+      'UPDATE vendors SET name = ?, description = ?, image_url = ?, whatsapp = ?, link_url = ?, verified = ?, sort_order = ? WHERE id = ?',
+      [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.verified, value.sort_order, id],
     );
     // Products follow a rename, or their vendor tag would orphan.
     if (old && old.name !== value.name) {

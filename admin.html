@@ -15,7 +15,7 @@
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#6B4B8F">
 <link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=111">
+<link rel="stylesheet" href="./admin.css?v=112">
 </head>
 <body>
 
@@ -246,7 +246,17 @@
             <small>Country code and number only, no <code>+</code>.</small>
           </div>
 
-          <div class="field field--wide">
+          <div class="field">
+            <label for="v-verified">Verification</label>
+            <select id="v-verified" name="verified">
+              <option value="">No check mark</option>
+              <option value="gold">Gold &mdash; the shop</option>
+              <option value="blue">Blue &mdash; trusted partner</option>
+            </select>
+            <small>The tick shown beside the vendor's name.</small>
+          </div>
+
+          <div class="field">
             <label for="v-link">Profile link</label>
             <input id="v-link" name="link_url" type="url" inputmode="url"
                    placeholder="https://www.tiktok.com/@mughal.pakwan.fro">
@@ -391,11 +401,11 @@
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=111"></script>
-<script src="./supabase-config.js?v=111"></script>
-<script src="./db.js?v=111"></script>
-<script src="./common.js?v=111"></script>
-<script src="./search.js?v=111"></script>
-<script src="./admin.js?v=111"></script>
+<script src="./vendor/sql-wasm.js?v=112"></script>
+<script src="./supabase-config.js?v=112"></script>
+<script src="./db.js?v=112"></script>
+<script src="./common.js?v=112"></script>
+<script src="./search.js?v=112"></script>
+<script src="./admin.js?v=112"></script>
 </body>
 </html>

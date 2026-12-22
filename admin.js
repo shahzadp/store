@@ -1380,7 +1380,7 @@ function renderVendors() {
     const name = p.vendor || '';
     if (!name) return;
     if (!byName.has(name)) {
-      byName.set(name, { id: null, name, description: '', image_url: null, whatsapp: '', link_url: null, sort_order: 0, products: 0 });
+      byName.set(name, { id: null, name, description: '', image_url: null, whatsapp: '', link_url: null, verified: null, sort_order: 0, products: 0 });
     }
     byName.get(name).products += 1;
   });
@@ -1401,6 +1401,7 @@ function renderVendors() {
         : '<div class="row__thumb" aria-hidden="true" style="display:grid;place-items:center">🏪</div>';
       const meta = [
         v.whatsapp ? '+' + v.whatsapp : '',
+        v.verified ? v.verified + ' check' : '',
         `${v.products} ${v.products === 1 ? 'product' : 'products'}`,
         v.id ? '' : 'no profile yet',
       ].filter(Boolean).join(' · ');
@@ -1446,6 +1447,8 @@ function fillVendorForm(vendor) {
 
   $('#v-link').value = vendor.link_url || '';
 
+  $('#v-verified').value = vendor.verified || '';
+
   $('#v-description').value = vendor.description || '';
 
   $('#v-image').value = vendor.image_url || '';
@@ -1477,6 +1480,8 @@ $('#vendor-form').addEventListener('submit', (event) => {
     whatsapp: $('#v-wa').value,
 
     link_url: $('#v-link').value,
+
+    verified: $('#v-verified').value,
 
   };
 

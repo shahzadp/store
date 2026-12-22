@@ -228,18 +228,19 @@ export function generateCatalogSql(
   const vendorLines = vendorRows
     .map(
       (v, i) =>
-        `  (${escapeSql(v.name)}, ${escapeSql(v.description ?? '')}, ${escapeSql(v.image_url ?? null)}, ${escapeSql(v.whatsapp ?? '')}, ${escapeSql(v.link_url ?? null)}, ${(i + 1) * 10})`,
+        `  (${escapeSql(v.name)}, ${escapeSql(v.description ?? '')}, ${escapeSql(v.image_url ?? null)}, ${escapeSql(v.whatsapp ?? '')}, ${escapeSql(v.link_url ?? null)}, ${escapeSql(v.verified ?? null)}, ${(i + 1) * 10})`,
     )
     .join(',\n');
 
   const vendorBlock = vendorRows.length
-    ? `INSERT INTO vendors (name, description, image_url, whatsapp, link_url, sort_order) VALUES
+    ? `INSERT INTO vendors (name, description, image_url, whatsapp, link_url, verified, sort_order) VALUES
 ${vendorLines}
 ON CONFLICT (name) DO UPDATE SET
   description = excluded.description,
   image_url   = excluded.image_url,
   whatsapp    = excluded.whatsapp,
   link_url    = excluded.link_url,
+  verified    = excluded.verified,
   sort_order  = excluded.sort_order;
 `
     : '';
@@ -310,6 +311,7 @@ CREATE TABLE IF NOT EXISTS vendors (
   image_url   TEXT,
   whatsapp    TEXT,
   link_url    TEXT,
+  verified    TEXT,
   sort_order  INTEGER NOT NULL DEFAULT 0
 );
 
@@ -381,6 +383,7 @@ export function generateCatalogJson(catalog: CatalogData): string {
     image_url: v.image_url || null,
     whatsapp: v.whatsapp || '',
     link_url: v.link_url || null,
+    verified: v.verified || null,
   }));
   return JSON.stringify(
     {
