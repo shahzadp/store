@@ -151,6 +151,7 @@ input[type='number'],
 input[type='password'],
 input[type='email'],
 input[type='search'],
+input[type='url'],
 input:not([type]),
 select,
 textarea {
@@ -785,6 +786,7 @@ details > summary:hover { color: var(--accent); }
   input[type='password'],
   input[type='email'],
   input[type='search'],
+  input[type='url'],
   input:not([type]),
   select,
   textarea {
