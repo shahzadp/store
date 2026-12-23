@@ -36,7 +36,7 @@ function voucherConfetti(canvas) {
   canvas.height = Math.floor(height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const COLORS = ['#6B4B8F', '#25D366', '#D9CCEA', '#E3D6EE', '#CFC3E3', '#F2C94C'];
+  const COLORS = ['#0071e3', '#25D366', '#f5f5f7', '#30d158', '#2997ff', '#f2c94c'];
   const COUNT = 150;
   const MAX_LIFE = 155; // frames — about 2.5s at 60fps
   const GRAVITY = 0.22;

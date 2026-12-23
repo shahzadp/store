@@ -14,9 +14,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co https://mystore.goatcounter.com https://sikander.goatcounter.com; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="./admin-manifest.json">
-<meta name="theme-color" content="#6B4B8F">
-<link rel="apple-touch-icon" href="./icons/admin-192.png">
-<link rel="stylesheet" href="./admin.css?v=124">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="./icons/admin-192.png?v=125">
+<link rel="apple-touch-icon" href="./icons/admin-192.png?v=125">
+<link rel="stylesheet" href="./admin.css?v=125">
 </head>
 <body>
 
@@ -98,7 +99,7 @@
             <div class="field-inline">
               <select id="f-vendor" name="vendor"></select>
               <button class="btn btn-ghost btn-icon" type="button" id="add-vendor" aria-label="Add a new vendor" title="Add a new vendor">+</button>
-              <button class="btn btn-ghost btn-icon" type="button" id="remove-vendor" aria-label="Remove the selected vendor" title="Remove the selected vendor">âˆ’</button>
+              <button class="btn btn-ghost btn-icon" type="button" id="remove-vendor" aria-label="Remove the selected vendor" title="Remove the selected vendor">−</button>
             </div>
             <input id="f-vendor-new" type="text" maxlength="60" placeholder="New vendor name" hidden>
           </div>
@@ -131,7 +132,7 @@
             <div class="field field--wide">
               <label for="f-description">Description</label>
               <textarea id="f-description" name="description" rows="2"
-                        placeholder="One line, plain and factual â€” material, size, how it behaves."></textarea>
+                        placeholder="One line, plain and factual — material, size, how it behaves."></textarea>
               <small>Shown on cards and matched by the search engine.</small>
             </div>
 
@@ -171,7 +172,7 @@
       </form>
 
       <h2 class="list-title">Products</h2>
-      <div id="product-list" class="list"><p class="muted">Loadingâ€¦</p></div>
+      <div id="product-list" class="list"><p class="muted">Loading…</p></div>
     </section>
 
     <!-- Collections -->
@@ -227,7 +228,7 @@
         <h2>Collections <span class="count-pill" id="collection-count"></span></h2>
         <button class="btn btn-ghost" type="button" id="refresh">Refresh</button>
       </div>
-      <div id="collection-list" class="list"><p class="muted">Loadingâ€¦</p></div>
+      <div id="collection-list" class="list"><p class="muted">Loading…</p></div>
     </section>
 
     <!-- Vendors -->
@@ -302,7 +303,7 @@
       <div class="card__head list-title">
         <h2>Vendors <span class="count-pill" id="vendor-count"></span></h2>
       </div>
-      <div id="vendor-list" class="list"><p class="muted">Loadingâ€¦</p></div>
+      <div id="vendor-list" class="list"><p class="muted">Loading…</p></div>
     </section>
 
     <!-- Traffic -->
@@ -447,7 +448,7 @@
         </div>
         <details>
           <summary>Previous publishes</summary>
-          <div id="cloud-history" class="list"><p class="muted">Loadingâ€¦</p></div>
+          <div id="cloud-history" class="list"><p class="muted">Loading…</p></div>
         </details>
       </details>
     </section>
@@ -455,11 +456,11 @@
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=124"></script>
-<script src="./supabase-config.js?v=124"></script>
-<script src="./db.js?v=124"></script>
-<script src="./common.js?v=124"></script>
-<script src="./search.js?v=124"></script>
-<script src="./admin.js?v=124"></script>
+<script src="./vendor/sql-wasm.js?v=125"></script>
+<script src="./supabase-config.js?v=125"></script>
+<script src="./db.js?v=125"></script>
+<script src="./common.js?v=125"></script>
+<script src="./search.js?v=125"></script>
+<script src="./admin.js?v=125"></script>
 </body>
 </html>

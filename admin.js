@@ -13,6 +13,17 @@
 
 const $ = (sel) => document.querySelector(sel);
 
+/** The catalog's tints were chosen for the old light theme. Blend a hint of
+ *  the product's hue into the dark surface instead of painting a pastel block. */
+function darkTint(tint) {
+  const hex = typeof tint === 'string' && /^#[0-9a-fA-F]{6}$/.test(tint)
+    ? tint
+    : '#2c2c2e';
+  const channel = (at) =>
+    Math.round(parseInt(hex.slice(at, at + 2), 16) * 0.14 + 0x1d * 0.86);
+  return `rgb(${channel(1)}, ${channel(3)}, ${channel(5)})`;
+}
+
 // The cache-buster of this very script, shown in the bar so a stale page is
 // obvious at a glance instead of being debugged from symptoms.
 const ADMIN_VERSION = (() => {
@@ -185,7 +196,7 @@ function renderList(products) {
 
         ? `<img class="row__thumb" src="${escapeHtml(p.image_url)}" alt="">`
 
-        : `<div class="row__thumb" style="background:${escapeHtml(p.tint || '#D9CCEA')}"></div>`;
+        : `<div class="row__thumb" style="background:${darkTint(p.tint)}"></div>`;
 
       const badge = p.in_stock
 
@@ -481,7 +492,7 @@ function renderCollections() {
 
         ? `<img class="row__thumb" src="${escapeHtml(c.image_url)}" alt="">`
 
-        : `<div class="row__thumb" style="background:${escapeHtml(c.tint || '#D9CCEA')}"></div>`;
+        : `<div class="row__thumb" style="background:${darkTint(c.tint)}"></div>`;
 
       return `
 

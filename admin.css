@@ -1,25 +1,30 @@
-/* Admin panel styling - mobile-first, on the storefront palette.
-   Class names and IDs are shared with admin.js: restyle freely, rename never. */
+/* Admin panel styling - dark storefront palette.
+   Class names and IDs are shared with admin.js: restyle freely, rename never.
+
+   Same tokens as home.css: black page, #161617 cards, #1d1d1f controls,
+   #3a3a3c hairlines, #f5f5f7 ink, #0071e3 blue, #30d158 green. No purple. */
 
 :root {
-  --bg: #F2EEF7;
-  --card: #FFFFFF;
-  --ink: #2E2638;
-  --ink-body: #4B3F5C;
-  --ink-muted: #6C5F80;
-  --ink-accent: #5B3C80;
-  --line: #DCD3E8;
-  --line-strong: #C4B7D6;
-  --accent: #6B4B8F;
-  --accent-hover: #563775;
-  --accent-soft: #EDE6F5;
-  --danger: #8C3B4A;
-  --danger-soft: #F7E9EC;
-  --ok: #2F6247;
-  --radius: 16px;
-  --radius-sm: 12px;
-  --shadow: 0 1px 2px rgba(46, 38, 56, .05), 0 14px 30px -22px rgba(46, 38, 56, .45);
-  --font-display: Georgia, 'Times New Roman', Times, serif;
+  color-scheme: dark;
+  --bg: #000000;
+  --card: #161617;
+  --card-raised: #1d1d1f;
+  --ink: #f5f5f7;
+  --ink-body: #d1d1d6;
+  --ink-muted: #a1a1a6;
+  --ink-accent: #2997ff;
+  --line: #3a3a3c;
+  --line-strong: #48484a;
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --accent-soft: rgba(0, 113, 227, .16);
+  --danger: #ff453a;
+  --danger-soft: rgba(255, 69, 58, .14);
+  --ok: #30d158;
+  --radius: 22px;
+  --radius-sm: 16px;
+  --shadow: none;
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
@@ -53,16 +58,18 @@ body {
   gap: 10px 16px;
   flex-wrap: wrap;
   padding: 12px 16px;
-  background: rgba(46, 38, 56, .97);
-  color: #EEE8F4;
-  box-shadow: 0 8px 24px -18px rgba(46, 38, 56, .8);
+  background: rgba(22, 22, 23, .92);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid #2c2c2e;
+  color: var(--ink);
 }
 
 .bar h1 {
   font-family: var(--font-display);
   font-size: 19px;
   font-weight: 600;
-  letter-spacing: .01em;
+  letter-spacing: -.01em;
   line-height: 1.25;
   margin: 0;
   min-width: 0;
@@ -80,10 +87,10 @@ body {
 
 .status {
   font-size: 13px;
-  color: #CFC4DD;
+  color: var(--ink-muted);
 }
-.status.ok { color: #A8D5BC; }
-.status.err { color: #F0A9B4; }
+.status.ok { color: var(--ok); }
+.status.err { color: #ff6961; }
 
 /* ---------------------------------------------------------------- layout */
 
@@ -99,7 +106,7 @@ body {
 
 .card {
   background: var(--card);
-  border: 1px solid var(--line);
+  border: 1px solid #2c2c2e;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 16px;
@@ -109,6 +116,7 @@ body {
   font-family: var(--font-display);
   font-size: 21px;
   font-weight: 600;
+  letter-spacing: -.01em;
   line-height: 1.2;
   margin: 0 0 10px;
 }
@@ -132,7 +140,8 @@ body {
 .subhead {
   margin: 24px 0 8px;
   font-size: 15px;
-  letter-spacing: .02em;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--ink-accent);
 }
 
@@ -140,7 +149,7 @@ body {
 
 label {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
   margin-bottom: 6px;
   color: var(--ink-body);
@@ -162,11 +171,16 @@ textarea {
   /* 16px keeps iOS from zooming into a focused field */
   font-size: 16px;
   color: var(--ink);
-  background: #fff;
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  background: var(--card-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
   transition: border-color .15s ease, box-shadow .15s ease;
 }
+
+input::placeholder,
+textarea::placeholder { color: #6e6e73; }
+
+select option { background: var(--card-raised); color: var(--ink); }
 
 textarea {
   min-height: 96px;
@@ -174,15 +188,18 @@ textarea {
 }
 
 input:hover,
-textarea:hover { border-color: #A895BE; }
+textarea:hover,
+select:hover { border-color: var(--line-strong); }
 
 input:focus,
 textarea:focus,
+select:focus,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(107, 75, 143, .18);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, .25);
 }
 
 .grid {
@@ -230,7 +247,9 @@ small {
 code {
   font-family: var(--font-mono);
   font-size: 12.5px;
-  background: var(--accent-soft);
+  background: var(--card-raised);
+  border: 1px solid #2c2c2e;
+  color: var(--ink-body);
   padding: 2px 6px;
   border-radius: 6px;
   word-break: break-word;
@@ -259,8 +278,8 @@ summary {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.2;
-  border: 0;
-  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  border-radius: 14px;
   cursor: pointer;
   text-decoration: none;
   color: var(--ink);
@@ -275,21 +294,21 @@ summary {
 .btn-solid:hover { background: var(--accent-hover); }
 
 .btn-ghost {
-  background: #fff;
-  border: 1.5px solid var(--line-strong);
+  background: var(--card-raised);
+  border-color: var(--line);
   color: var(--ink);
 }
-.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-ghost:hover { background: #2c2c2e; border-color: var(--line-strong); }
 
 .btn-danger {
   background: var(--danger-soft);
-  color: var(--danger);
-  border: 1.5px solid transparent;
+  color: #ff6961;
+  border-color: rgba(255, 69, 58, .35);
   min-height: 44px;
   padding: 8px 14px;
   font-size: 14px;
 }
-.btn-danger:hover { border-color: var(--danger); }
+.btn-danger:hover { background: rgba(255, 69, 58, .22); border-color: var(--danger); }
 
 .form-actions,
 .publish-actions {
@@ -314,16 +333,19 @@ summary {
   flex-wrap: wrap;
   gap: 12px;
   padding: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
+  background: var(--card-raised);
+  border: 1px solid #2c2c2e;
   border-radius: var(--radius-sm);
+  transition: border-color .15s ease;
 }
+
+.row:hover { border-color: var(--line); }
 
 .row__thumb {
   width: 52px;
   height: 64px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  border-radius: 10px;
+  border: 1px solid #2c2c2e;
   flex: none;
   object-fit: cover;
 }
@@ -360,13 +382,13 @@ summary {
   padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   color: var(--ink-muted);
 }
 
 .badge--out {
-  color: var(--danger);
-  border-color: var(--danger);
+  color: #ff6961;
+  border-color: rgba(255, 69, 58, .4);
   background: var(--danger-soft);
 }
 
@@ -381,7 +403,7 @@ summary {
 }
 
 .file-input:focus-visible + .btn {
-  outline: 3px solid rgba(107, 75, 143, .4);
+  outline: 3px solid rgba(0, 113, 227, .5);
   outline-offset: 2px;
 }
 
@@ -397,11 +419,11 @@ summary {
 
 .upload-row .status { font-size: 13px; color: var(--ink-muted); }
 .upload-row .status.ok { color: var(--ok); }
-.upload-row .status.err { color: var(--danger); }
+.upload-row .status.err { color: #ff6961; }
 
 .auth-note .status { color: var(--ink-muted); }
 .auth-note .status.ok { color: var(--ok); }
-.auth-note .status.err { color: var(--danger); }
+.auth-note .status.err { color: #ff6961; }
 
 .image-preview { margin-top: 12px; }
 
@@ -420,7 +442,10 @@ summary {
   color: var(--ink-muted);
 }
 
-.draft-note--active { color: var(--danger); }
+.draft-note--active {
+  color: #ff6961;
+  font-weight: 600;
+}
 
 /* --------------------------------------------------------------- sign in */
 
@@ -440,17 +465,15 @@ summary {
 .auth-brand h2 { margin: 0; font-size: 24px; }
 .auth-brand .muted { margin: 0; }
 
+/* The approved A-forward mark, on black, in a rounded-square badge. */
 .auth-mark {
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: var(--accent);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 700;
+  background: #000 url('./icons/admin-192.png?v=125') center / cover no-repeat;
+  border: 1px solid var(--line);
+  color: transparent;
+  font-size: 0;
   flex: none;
 }
 
@@ -458,7 +481,6 @@ summary {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  font-size: 21px;
 }
 
 .btn-block { width: 100%; }
@@ -473,7 +495,7 @@ summary {
 /* Groups of optional fields inside a form, collapsed until needed. */
 .more {
   margin-top: 14px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #2c2c2e;
   padding-top: 4px;
 }
 
@@ -493,7 +515,7 @@ summary {
 .more > summary::after {
   content: '+';
   font-size: 18px;
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 
 .more[open] > summary::after { content: '−'; }
@@ -535,7 +557,7 @@ summary {
 /* ------------------------------------------------- openable bottom areas */
 
 .advanced__group {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #2c2c2e;
   padding: 0;
 }
 
@@ -555,7 +577,7 @@ summary {
 .advanced__group > summary::after {
   content: '+';
   font-size: 18px;
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 
 .advanced__group[open] > summary::after { content: '−'; }
@@ -564,7 +586,7 @@ summary {
 .list-title {
   margin-top: 26px;
   padding-top: 22px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #2c2c2e;
 }
 
 /* ------------------------------------------------------------- polish */
@@ -576,50 +598,18 @@ summary {
 }
 
 .bar h1::before {
-  content: 'A';
-  display: grid;
-  place-items: center;
+  content: '';
+  display: block;
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: var(--accent);
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
+  background: #000 url('./icons/admin-192.png?v=125') center / cover no-repeat;
+  border: 1px solid #2c2c2e;
   flex: none;
 }
 
-.card h2 { letter-spacing: -0.01em; }
-
-.btn-solid {
-  box-shadow: 0 10px 22px -14px rgba(107, 75, 143, .8);
-}
-
-.btn-solid:hover {
-  box-shadow: 0 12px 26px -14px rgba(107, 75, 143, .9);
-}
-
 details > summary { transition: color .15s ease; }
-details > summary:hover { color: var(--accent); }
-
-.row {
-  transition: border-color .15s ease, box-shadow .15s ease;
-}
-
-.row:hover {
-  border-color: var(--line-strong);
-  box-shadow: 0 8px 18px -16px rgba(46, 38, 56, .5);
-}
-
-.row__thumb { border-radius: 10px; }
-.badge { align-self: flex-start; }
-.row__actions .btn { min-height: 44px; }
-
-.draft-note--active {
-  color: var(--danger);
-  font-weight: 600;
-}
+details > summary:hover { color: #5fb0ff; }
 
 /* ------------------------------------------------------------- responsive */
 
@@ -682,24 +672,23 @@ details > summary:hover { color: var(--accent); }
   min-height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(238, 232, 244, .25);
+  border: 1px solid var(--line);
   background: transparent;
-  color: #EEE8F4;
+  color: var(--ink-body);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.bar__nav button:hover { background: rgba(238, 232, 244, .12); }
+.bar__nav button:hover { background: var(--card-raised); color: var(--ink); }
 
 .bar__nav button:focus-visible {
-  outline: 2px solid #EEE8F4;
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 .card--details > .card__body { padding: 0 16px 16px; }
-
 
 .summary-count {
   color: var(--ink-muted);
@@ -707,26 +696,25 @@ details > summary:hover { color: var(--accent); }
   margin-left: 4px;
 }
 
-/* Publish lives in the bar: always one tap, never a scroll. Light on the dark
-   bar, like the active tab - no foreign gold in a purple-and-lavender design. */
+/* Publish lives in the bar: always one tap, never a scroll. */
 .bar__publish {
   flex: none;
   min-height: 36px;
   padding: 0 16px;
   border: 0;
   border-radius: 999px;
-  background: #EEE8F4;
-  color: #2E2638;
+  background: var(--accent);
+  color: #fff;
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: background .15s ease;
 }
 
-.bar__publish:hover { background: #FFF; }
+.bar__publish:hover { background: var(--accent-hover); }
 .bar__publish:disabled { opacity: .6; cursor: wait; }
-.bar__publish:focus-visible { outline: 2px solid #EEE8F4; outline-offset: 2px; }
+.bar__publish:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* The count of items in a list, beside its heading - not floating loose. */
 .count-pill {
@@ -749,16 +737,16 @@ details > summary:hover { color: var(--accent); }
 [hidden] { display: none !important; }
 
 .bar__nav button[aria-current='true'] {
-  background: #EEE8F4;
-  border-color: #EEE8F4;
-  color: var(--ink);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #000;
 }
 
 .bar__version {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: #CFC4DD;
-  border: 1px solid rgba(238, 232, 244, .25);
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
   border-radius: 999px;
   padding: 2px 8px;
 }
@@ -827,8 +815,8 @@ details > summary:hover { color: var(--accent); }
 
 .traffic__tile {
   padding: 12px 14px;
-  background: var(--bg);
-  border: 1px solid var(--line);
+  background: var(--card-raised);
+  border: 1px solid #2c2c2e;
   border-radius: var(--radius-sm);
 }
 
@@ -855,7 +843,7 @@ details > summary:hover { color: var(--accent); }
   gap: 3px;
   height: 70px;
   padding-top: 8px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #2c2c2e;
   margin-bottom: 14px;
 }
 
@@ -863,7 +851,7 @@ details > summary:hover { color: var(--accent); }
   flex: 1;
   min-width: 3px;
   background: var(--accent);
-  opacity: 0.75;
+  opacity: 0.8;
   border-radius: 3px 3px 0 0;
 }
 
@@ -876,7 +864,7 @@ details > summary:hover { color: var(--accent); }
   align-items: center;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #2c2c2e;
 }
 
 .traffic__page:last-child { border-bottom: 0; }
@@ -908,8 +896,8 @@ details > summary:hover { color: var(--accent); }
 .traffic__detail {
   min-width: 0;
   padding: 12px;
-  background: var(--bg);
-  border: 1px solid var(--line);
+  background: var(--card-raised);
+  border: 1px solid #2c2c2e;
   border-radius: var(--radius-sm);
 }
 
@@ -935,7 +923,7 @@ details > summary:hover { color: var(--accent); }
   color: var(--ink-muted);
 }
 
-.traffic__stamp--err { color: var(--danger); }
+.traffic__stamp--err { color: #ff6961; }
 
 /* ==========================================================================
    Phone-sized editor (2026-12-21)
@@ -1016,5 +1004,5 @@ details > summary:hover { color: var(--accent); }
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
-  color: #F0A9B4;
+  color: #ff6961;
 }
