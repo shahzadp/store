@@ -29,6 +29,9 @@ body.theme-dark {
   --wa-green-on-light: #30d158;
   --wa-green-on-accent: #a7f3c1;
   --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Composed on :root with the light --line, so it has to be composed again
+     here or every hairline border keeps the old purple. */
+  --hairline: 1px solid var(--line);
   --radius: 22px;
   --radius-sm: 16px;
   --container: 1120px;
