@@ -417,6 +417,14 @@ body.theme-dark {
 
 .theme-dark .shop--flush { padding-top: 20px; }
 
+/* Missing photos fall back to a catalog tint, and those tints are light
+   pastels from the old theme. On the dark storefront that reads as a purple
+   block, so the placeholder becomes a dark surface instead. */
+.theme-dark div.collection-card__media,
+.theme-dark .product__img.placeholder {
+  background: radial-gradient(circle at 30% 20%, #2c2c2e, #161617) !important;
+}
+
 /* Order steps ------------------------------------------------------------- */
 .home-order {
   padding: 28px;
