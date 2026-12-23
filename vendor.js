@@ -5,6 +5,15 @@
    the products that carry the name.
    ========================================================================== */
 
+/** The badge glyph for a vendor's profile link. */
+function socialIcon(platform) {
+  if (platform === 'TikTok') {
+    // The same single music note the app uses for TikTok.
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"></path></svg>`;
+  }
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"></path></svg>`;
+}
+
 async function start() {
   await Store.init();
 
@@ -57,7 +66,7 @@ async function start() {
     ? `<a class="vendor-card__social" href="${Store.escapeHtml(link.url)}" target="_blank" rel="noopener"
           aria-label="${Store.escapeHtml(`${name} on ${link.platform}${link.handle ? ` (${link.handle})` : ''}`)}">
         <span class="vendor-card__social-badge" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+          ${socialIcon(link.platform)}
         </span>
         <span class="vendor-card__social-copy">
           <span class="vendor-card__social-platform">${Store.escapeHtml(link.platform)}</span>

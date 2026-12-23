@@ -2483,49 +2483,53 @@ body.quickview-open {
   min-width: 200px;
 }
 
-/* Sticky buy bar — mobile only, appears once the page's own CTA has
-   scrolled out of view (product.js). */
+/* Buy strip - the product page's only buy action on every screen size.
+   It stays put as the page scrolls; product.js shows it for an in-stock
+   product and never hides it at the in-page button (there no longer is one). */
 .buybar {
   display: none;
 }
 
-@media (max-width: 820px) {
-  .buybar:not([hidden]) {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 70;
-    display: block;
-    background: var(--bg);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -6px 24px rgba(46, 38, 56, 0.14);
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-  }
+.buybar:not([hidden]) {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  display: block;
+  background: var(--surface-dark);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+}
 
-  .buybar__inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    max-width: 600px;
-    margin: 0 auto;
-  }
+.buybar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 600px;
+  margin: 0 auto;
+}
 
-  .buybar__price {
-    font-size: 17px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
+.buybar__price {
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 
-  .buybar__cta {
-    min-height: 48px;
-    flex: 1 1 auto;
-  }
+.buybar__cta {
+  min-height: 48px;
+  flex: 1 1 auto;
+}
 
-  body.buybar-visible main {
-    padding-bottom: 74px;
-  }
+/* Leave room for the fixed strip, including over the footer's WhatsApp CTA. */
+body.buybar-visible main {
+  padding-bottom: 86px;
+}
+
+body.buybar-visible .footer {
+  padding-bottom: 96px;
 }
 
 @media (max-width: 820px) {

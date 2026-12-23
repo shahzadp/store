@@ -384,8 +384,14 @@ body.theme-dark {
 
 .theme-dark .save-fab--saved { color: #ff375f; }
 
-/* Recently viewed strip keeps working, just dark. */
-.theme-dark .recent__row { gap: 14px; }
+/* Recently viewed strip keeps working, just dark. The row scrolls
+   sideways; its scrollbar is noise on a phone-sized strip. */
+.theme-dark .recent__row {
+  gap: 14px;
+  scrollbar-width: none;
+}
+
+.theme-dark .recent__row::-webkit-scrollbar { display: none; }
 
 /* Order steps ------------------------------------------------------------- */
 .home-order {

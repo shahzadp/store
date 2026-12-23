@@ -248,10 +248,6 @@ function render(product) {
           ${optionsBox}
 
           <div class="product-detail__actions">
-            <a class="btn btn-solid" id="buy-link" href="${Store.escapeHtml(Store.productLink(product))}"
-               target="_blank" rel="noopener" ${product.in_stock ? '' : 'aria-disabled="true"'}>
-              <span class="btn__label">${product.in_stock ? Store.highlightWhatsApp('Buy on WhatsApp') : 'Sold out'}</span><span class="btn__total" id="buy-total" hidden></span>
-            </a>
             ${Store.shareButton(product, 'share--lg')}
           </div>
         </div>
@@ -318,32 +314,22 @@ function renderRelated(product) {
 function wireBuyBar(product) {
   const bar = document.getElementById('buybar');
   const price = document.getElementById('buybar-price');
-  if (!bar || !price) return;
+  const link = document.getElementById('buybar-link');
+  if (!bar || !price || !link) return;
 
-  if (!product.in_stock) return; // the page's disabled control is the story
-
-  price.textContent = Store.formatPrice(product.price_cents);
-
-  // Mirror the page's buy link even before any add-on is touched.
-  const pageLink = document.getElementById('buy-link');
-  const barLink = document.getElementById('buybar-link');
-  if (pageLink && barLink) barLink.href = pageLink.getAttribute('href') || '#';
-
-  const anchor = view.querySelector('.product-detail__actions');
-  if (!anchor || typeof IntersectionObserver === 'undefined') {
-    bar.hidden = false;
-    document.body.classList.add('buybar-visible');
+  if (!product.in_stock) {
+    bar.hidden = true;
+    document.body.classList.remove('buybar-visible');
     return;
   }
 
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      const past = !entry.isIntersecting;
-      bar.hidden = !past;
-      document.body.classList.toggle('buybar-visible', past);
-    }
-  });
-  observer.observe(anchor);
+  price.textContent = Store.formatPrice(product.price_cents);
+  link.href = Store.productLink(product);
+
+  // The strip is the product page's buy action now. There is no in-page
+  // button to scroll past, so it never has a reason to hide.
+  bar.hidden = false;
+  document.body.classList.add('buybar-visible');
 }
 
 /**
@@ -358,11 +344,10 @@ function wireBuyBar(product) {
  */
 function wireOptions(product) {
   const box = view.querySelector('.product-options');
-  const link = view.querySelector('#buy-link');
-  if (!box || !link) return;
+  if (!box) return;
 
   const barLink = document.getElementById('buybar-link');
-  const totalLabel = document.getElementById('buy-total');
+  const barPrice = document.getElementById('buybar-price');
 
   const sync = () => {
     const selections = [...box.querySelectorAll('input[data-option-key]')].map((input) => ({
@@ -371,18 +356,12 @@ function wireOptions(product) {
       desc: input.dataset.optionDesc || '',
       price_cents: Number(input.dataset.optionPrice) || 0,
     }));
-    link.href = Store.productLink(product, selections);
-    if (barLink) barLink.href = link.href;
+    if (barLink) barLink.href = Store.productLink(product, selections);
 
     if (!product.in_stock) return;
 
     const extra = selections.reduce((sum, s) => (s.on ? sum + s.price_cents : sum), 0);
     const total = Number(product.price_cents) + extra;
-    if (totalLabel) {
-      totalLabel.textContent = extra > 0 ? ` · ${Store.formatPrice(total)}` : '';
-      totalLabel.hidden = extra === 0;
-    }
-    const barPrice = document.getElementById('buybar-price');
     if (barPrice) barPrice.textContent = Store.formatPrice(total);
   };
 
