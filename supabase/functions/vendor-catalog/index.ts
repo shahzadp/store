@@ -41,11 +41,13 @@ import {
   generateCatalogSql,
   float32ToBase64,
   importVendorProduct,
+  mapVendorRow,
   parseCatalogJson,
   parseSettingsFromSql,
   removeVendorProduct,
   SEARCH_DIMS,
   type VendorProductRow,
+  type VendorRowConfig,
 } from './catalog-files.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
@@ -57,6 +59,25 @@ const authHeaders = {
   apikey: SERVICE_KEY,
   Authorization: `Bearer ${SERVICE_KEY}`,
 };
+
+/**
+ * A vendor's field mapping, if the shopkeeper configured one. A missing row or
+ * a failed read means the default simple schema, never a broken webhook.
+ */
+async function vendorRowConfig(vendor: string): Promise<Partial<VendorRowConfig>> {
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/vendor_sync_config?vendor=eq.${encodeURIComponent(vendor)}` +
+        '&select=id_field,name_field,pieces_field,price_field,price_unit,photo_field,stock_field',
+      { headers: authHeaders },
+    );
+    if (!response.ok) return {};
+    const rows = await response.json();
+    return Array.isArray(rows) && rows[0] ? rows[0] : {};
+  } catch (_) {
+    return {};
+  }
+}
 
 async function sha256(text: string): Promise<string> {
   const digest = await crypto.subtle.digest(
@@ -273,7 +294,11 @@ Deno.serve(async (req) => {
   // ── Shape 2: a product row from the simple products schema (Mughal Pakwan's
   //    shop). The vendor's project stays the source of truth; each change is
   //    mirrored into vendor_products and merged into the store's live catalog.
-  const productId = String((payload.type === 'DELETE' ? old.id : record.id) ?? '');
+  // Every vendor names its columns differently; the mapping is data, not a
+  // fork of this function. Defaults match the first simple shop.
+  const rowConfig = await vendorRowConfig(vendor);
+  const mapped = mapVendorRow(payload.type === 'DELETE' ? old : record, rowConfig);
+  const productId = mapped.source_id;
   if (!productId) return json({ ignored: 'not a row we mirror' }, 202);
 
   if (payload.type === 'DELETE') {
@@ -291,17 +316,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  // The simple schema stores rupees; the store keeps whole paisa.
-  const rupees = Number(record.price ?? Number(record.price_cents ?? 0) / 100);
-  const mirroredRow = {
-    vendor,
-    source_id: productId,
-    name: String(record.name ?? ''),
-    pieces: String(record.pieces ?? ''),
-    price_paisa: Math.round((Number.isFinite(rupees) ? rupees : 0) * 100),
-    photo_url: (record.photo_url ?? record.image_url ?? null) as string | null,
-    in_stock: !(record.in_stock === false || record.in_stock === 0),
-  };
+  const mirroredRow = { vendor, ...mapped };
 
   const mirrored = await fetch(`${SUPABASE_URL}/rest/v1/vendor_products`, {
     method: 'POST',

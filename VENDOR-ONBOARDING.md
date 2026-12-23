@@ -54,6 +54,52 @@ shares with the admin are in `catalog-files.ts`.
 - The vendor page and the Android app read the merged catalog, not the
   vendor's project directly.
 
+## Vendor shapes are not uniform
+
+The simple schema is a default, not a requirement. Mughal Pakwan's table was
+minimal - an id, a name, a pieces line, a price in rupees, a photo URL and a
+stock flag - which is why the price is multiplied by 100 and the pieces line
+becomes both the description and the `Pieces` spec.
+
+Every vendor brings their own naming and their own money. Rather than fork the
+Edge Function, a differing shop gets a row in `vendor_sync_config`:
+
+| column | meaning | default |
+| --- | --- | --- |
+| `id_field` | product id | `id` |
+| `name_field` | product name | `name` |
+| `pieces_field` | pack-size line | `pieces` |
+| `price_field` | price column | `price` |
+| `price_unit` | `rupees` or `paisa` | `rupees` |
+| `photo_field` | image URL column | `photo_url` |
+| `stock_field` | boolean or quantity | `in_stock` |
+
+Examples:
+
+```sql
+-- A shop that charges in paisa under a different column name.
+insert into public.vendor_sync_config (vendor, price_field, price_unit)
+values ('Vendor Name', 'amount', 'paisa');
+
+-- A shop whose product JSON is nested and whose stock is a quantity.
+insert into public.vendor_sync_config
+  (vendor, id_field, name_field, price_field, price_unit, photo_field, stock_field)
+values
+  ('Vendor Name', 'data.product_id', 'data.title', 'data.price_cents', 'paisa',
+   'data.image', 'stock');
+```
+
+Dot paths read nested JSON. A numeric stock field is a quantity (`0` is out of
+stock). If the configured price field is absent, `price_cents` is still read as
+paisa; if the photo field is absent, `image_url` is still read.
+
+When a table is too complex for a mapping, normalise it on the vendor side: a
+view or trigger that writes one flat row is easier to reason about than an
+ever-growing adapter here.
+
+The store trades in PKR only. A vendor priced in another currency must convert
+before the webhook - there is no exchange rate in this pipeline.
+
 ## What is not recorded
 
 - The raw webhook secret. That is intentional: it is a credential, and the hash

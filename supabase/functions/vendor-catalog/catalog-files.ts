@@ -81,6 +81,92 @@ export interface VendorProductRow {
   in_stock?: boolean | number | string | null;
 }
 
+/**
+ * How one vendor's product row is shaped. Every vendor brings their own table:
+ * different column names, nested JSON, rupees or paisa, a quantity instead of
+ * a boolean. The defaults are Mughal Pakwan's simple schema; a vendor that
+ * differs gets a row in `vendor_sync_config` rather than a fork of this code.
+ */
+export interface VendorRowConfig {
+  id_field: string;
+  name_field: string;
+  pieces_field: string;
+  price_field: string;
+  price_unit: 'rupees' | 'paisa';
+  photo_field: string;
+  stock_field: string;
+}
+
+export const DEFAULT_VENDOR_ROW_CONFIG: VendorRowConfig = {
+  id_field: 'id',
+  name_field: 'name',
+  pieces_field: 'pieces',
+  price_field: 'price',
+  price_unit: 'rupees',
+  photo_field: 'photo_url',
+  stock_field: 'in_stock',
+};
+
+/** Reads `a.b.c` out of a row, so a nested JSON column needs no special case. */
+export function readVendorField(
+  row: Record<string, unknown> | null | undefined,
+  path: string,
+): unknown {
+  if (!row || !path) return undefined;
+  return path.split('.').reduce<unknown>((value, key) => {
+    if (value && typeof value === 'object' && key in (value as Record<string, unknown>)) {
+      return (value as Record<string, unknown>)[key];
+    }
+    return undefined;
+  }, row);
+}
+
+/**
+ * Maps any vendor row to the store's shape.
+ *
+ * `price_cents` and `image_url` remain fallbacks when the configured field is
+ * absent, because those are what the first simple shop used. A numeric stock
+ * field means quantity, so 0 is out of stock and 3 is in stock.
+ */
+export function mapVendorRow(
+  row: Record<string, unknown> | null | undefined,
+  config: Partial<VendorRowConfig> = {},
+): Omit<VendorProductRow, 'vendor'> {
+  const c = { ...DEFAULT_VENDOR_ROW_CONFIG, ...config };
+
+  const id = readVendorField(row, c.id_field);
+
+  let price = readVendorField(row, c.price_field);
+  let unit = c.price_unit;
+  if (price === undefined || price === null || price === '') {
+    price = readVendorField(row, 'price_cents');
+    unit = 'paisa';
+  }
+  const number = Number(price);
+  const pricePaisa = Number.isFinite(number)
+    ? Math.round(unit === 'paisa' ? number : number * 100)
+    : 0;
+
+  let photo = readVendorField(row, c.photo_field);
+  if ((photo === undefined || photo === null || photo === '') && c.photo_field === 'photo_url') {
+    photo = readVendorField(row, 'image_url');
+  }
+
+  const stock = readVendorField(row, c.stock_field);
+  const inStock = typeof stock === 'number'
+    ? stock > 0
+    : !(stock === false || stock === 0 || stock === 'false' || stock === '0');
+
+  return {
+    source_id: id === undefined || id === null ? '' : String(id),
+    name: String(readVendorField(row, c.name_field) ?? '').trim(),
+    pieces: String(readVendorField(row, c.pieces_field) ?? ''),
+    price_paisa: pricePaisa,
+    photo_url: photo ? String(photo) : null,
+    in_stock: inStock,
+  };
+}
+
 export function slugify(name: unknown): string {
   return String(name ?? '')
     .toLowerCase()

@@ -57,6 +57,27 @@ create policy "Anyone can read vendor products"
 
 grant select on public.vendor_products to anon, authenticated;
 
+-- Vendors name their columns (and their money) their own way. This row maps one
+-- vendor's product shape to the store's: a column path like `data.price_cents`,
+-- whether that number is rupees or paisa, and a stock field that may be a
+-- boolean or a quantity. No row means the simple default schema.
+create table if not exists public.vendor_sync_config (
+  vendor       text        primary key,
+  id_field     text        not null default 'id',
+  name_field   text        not null default 'name',
+  pieces_field text        not null default 'pieces',
+  price_field  text        not null default 'price',
+  price_unit   text        not null default 'rupees' check (price_unit in ('rupees', 'paisa')),
+  photo_field  text        not null default 'photo_url',
+  stock_field  text        not null default 'in_stock',
+  updated_at   timestamptz not null default now()
+);
+
+alter table public.vendor_sync_config enable row level security;
+
+-- No policies: the Edge Function (service role) reads it.
+grant select, insert, update, delete on public.vendor_sync_config to service_role;
+
 -- The Edge Function authenticates as service_role and writes these tables.
 -- Tables created in the SQL editor do not automatically carry the default
 -- grants, so without these the receiver gets "permission denied".
