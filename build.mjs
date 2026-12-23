@@ -144,6 +144,7 @@ for (const file of sources) {
     .replace(/\{\{version\}\}/g, config.version)
     .replace(/\{\{canonical\}\}/g, canonical)
     .replace(/\{\{robots\}\}/g, robots)
+    .replace(/\{\{body_class\}\}/g, meta.body_class || '')
     .replace(/\{\{site_url\}\}/g, SITE_URL);
 
   const resolved = resolveApkButton(html, config);

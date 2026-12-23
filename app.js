@@ -7,16 +7,54 @@ initDrawer();
 searchDialog();
 Search.prefetch();
 
+/** The vendor strip: two identical groups, so the marquee can loop seamlessly. */
+function renderVendors() {
+  const section = document.getElementById('vendor-section');
+  const track = document.getElementById('vendor-track');
+  if (!section || !track) return;
+
+  const vendors = Catalog.listVendors();
+  if (!vendors.length) return;
+
+  const pill = (vendor) => {
+    const name = Store.escapeHtml(vendor.name);
+    const face = vendor.image_url
+      ? `<img class="home-vendor__face" src="${Store.escapeHtml(vendor.image_url)}" alt="">`
+      : `<span class="home-vendor__face home-vendor__face--initial" aria-hidden="true">${Store.escapeHtml((vendor.name || '?').charAt(0).toUpperCase())}</span>`;
+    const check = vendor.verified === 'gold' || vendor.verified === 'blue'
+      ? `<span class="home-vendor__check home-vendor__check--${vendor.verified}" role="img" aria-label="${vendor.verified === 'gold' ? 'Gold verified' : 'Verified'}">&#10003;</span>`
+      : '';
+    return `<a class="home-vendor" href="./vendor.html?name=${encodeURIComponent(vendor.name)}">${face}<span>${name}</span>${check}</a>`;
+  };
+
+  // Two identical groups make the -50% loop seamless. Repeat the vendors
+  // inside each group when there are only a few, or the strip is narrower
+  // than the screen and the loop shows a gap.
+  const repeat = Math.max(1, Math.ceil(6 / vendors.length));
+  const pills = Array.from({ length: repeat }, () => vendors.map(pill).join('')).join('');
+  const group = `<div class="home-track__group">${pills}</div>`;
+  track.innerHTML = group + group.replace('class="home-track__group"', 'class="home-track__group" aria-hidden="true"');
+  // The clone is decoration; its links must not become a second tab stop.
+  track.querySelectorAll('[aria-hidden="true"] a').forEach((a) => { a.tabIndex = -1; });
+  section.removeAttribute('hidden');
+}
+
 async function start() {
   await Store.init();
 
+  renderVendors();
+
   const list = document.getElementById('products');
   const products = Catalog.listProducts();
+  // The home page is a shop window, not the whole shop: four picks, and the
+  // shop page holds everything.
+  const featured = products.slice(0, 4);
 
   list.setAttribute('aria-busy', 'false');
-  list.innerHTML = products.length
-    ? products.map(Store.productCard).join('')
+  list.innerHTML = featured.length
+    ? featured.map(Store.productCard).join('')
     : '<li class="catalog-status">No products in the catalog yet.</li>';
+
 
   // Recently viewed — only once the shopper has actually opened something.
   const recentSection = document.getElementById('recently');

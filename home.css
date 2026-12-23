@@ -1,0 +1,439 @@
+/* ==========================================================================
+   Home redesign - dark storefront theme
+   --------------------------------------------------------------------------
+   Scoped to body.theme-dark, which the Home source opts into (build.mjs reads
+   `body_class` from its front matter). Other pages keep the light theme until
+   the redesign is extended to them.
+
+   Values follow the Home design reference: a black page, #161617 cards with
+   22px radii, #0071e3 blue, #25d366 WhatsApp green, #a1a1a6 muted copy and
+   Inter-like system type.
+   ========================================================================== */
+
+body.theme-dark {
+  --bg: #000;
+  --surface-light: #161617;
+  --surface-off-white: #1d1d1f;
+  --surface-dark: #161617;
+  --surface-dark-hover: #1d1d1f;
+  --section: #1d1d1f;
+  --line: #3a3a3c;
+  --ink: #f5f5f7;
+  --ink-body: #d1d1d6;
+  --ink-muted: #a1a1a6;
+  --ink-accent: #2997ff;
+  --ink-on-dark: #f5f5f7;
+  --ink-on-dark-muted: #a1a1a6;
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --wa-green-on-light: #30d158;
+  --wa-green-on-accent: #a7f3c1;
+  --radius: 22px;
+  --radius-sm: 16px;
+  --container: 1120px;
+  --gutter: 20px;
+  --elevation: none;
+  background: #000;
+  color: #f5f5f7;
+}
+
+/* Header ------------------------------------------------------------------ */
+.theme-dark .header {
+  background: #161617;
+  border-bottom: 0;
+}
+
+.theme-dark .nav {
+  color: #d1d1d6;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.theme-dark .nav > a { color: #d1d1d6; }
+.theme-dark .nav > a:hover { color: #fff; }
+.theme-dark .nav__search:hover,
+.theme-dark .icon-link:hover { color: #fff; }
+
+.theme-dark .logo {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+@media (min-width: 821px) {
+  .theme-dark .header { padding: 0 var(--gutter); }
+  .theme-dark .header__inner { min-height: 56px; gap: 12px; }
+  .theme-dark .nav {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 14px;
+    gap: 28px;
+  }
+  .theme-dark .nav > a { height: 44px; }
+}
+
+/* Footer ------------------------------------------------------------------ */
+.theme-dark .footer {
+  background: #161617;
+  border-top: 1px solid #2c2c2e;
+}
+
+.theme-dark .footer__inner { padding: 40px var(--gutter); }
+
+.theme-dark .footer__title {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.theme-dark .footer .btn-solid { background: #25d366; color: #04210f; }
+.theme-dark .footer .btn-solid:hover { background: #3be37a; }
+.theme-dark .footer .btn-solid .wa-word { color: #04210f; }
+
+/* Home shell -------------------------------------------------------------- */
+.home { padding-bottom: 8px; }
+.home-muted { color: #a1a1a6; }
+
+.home-card {
+  background: #161617;
+  border-radius: 22px;
+  overflow: hidden;
+  transition: transform .5s cubic-bezier(.2,.8,.2,1), background .3s;
+}
+
+.home-card:hover { transform: scale(1.015); background: #1d1d1f; }
+
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 99px;
+  background: #0071e3;
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.home-btn:hover { background: #0077ed; color: #fff; }
+
+.home-btn--wa { background: #25d366; color: #04210f; font-weight: 600; }
+.home-btn--wa:hover { background: #3be37a; color: #04210f; }
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #2997ff;
+}
+
+.home-link:hover { color: #5ab0ff; }
+
+/* The APK button the build emits (.btn.btn-download). */
+.theme-dark .home-hero .btn-download {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 99px;
+  background: #1f7a46;
+  color: #fff;
+  font-weight: 500;
+}
+
+.theme-dark .home-hero .btn-download:hover { background: #279554; }
+
+/* Hero -------------------------------------------------------------------- */
+.home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 14px;
+}
+
+.home-hero__main {
+  flex: 2 1 560px;
+  padding: 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-hero__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(34px, 4.6vw, 54px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.home-hero__lede { margin: 0; font-size: 19px; }
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+}
+
+.home-art {
+  width: 88%;
+  max-width: 460px;
+  height: auto;
+  margin-top: 8px;
+  animation: home-float 7s ease-in-out infinite;
+}
+
+.home-season {
+  flex: 1 1 340px;
+  min-height: 200px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.home-season h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.home-season p { margin: 0; }
+
+.home-season__media {
+  flex: none;
+  width: 100%;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: radial-gradient(circle, #3a3a3f, #222225);
+  color: #c7c7cc;
+  overflow: hidden;
+}
+
+.home-season__mark { width: 96px; height: 96px; }
+
+/* Vendor marquee ---------------------------------------------------------- */
+.home-vendors { padding: 20px 0; overflow: hidden; }
+.home-vendors[hidden] { display: none; }
+.home-marquee { overflow: hidden; }
+
+.home-track {
+  display: flex;
+  width: max-content;
+  animation: home-slide 32s linear infinite;
+}
+
+.home-track:hover { animation-play-state: paused; }
+.home-track__group { display: flex; }
+
+.home-vendor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 36px;
+  min-height: 56px;
+  white-space: nowrap;
+  color: #a1a1a6;
+  font-size: 15px;
+}
+
+.home-vendor:hover { color: #f5f5f7; }
+
+.home-vendor__face {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2c2c2e;
+}
+
+.home-vendor__face--initial {
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  color: #f5f5f7;
+}
+
+.home-vendor__check {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.home-vendor__check--gold { background: #d4a017; }
+.home-vendor__check--blue { background: #1d9bf0; }
+
+/* Sections and headings --------------------------------------------------- */
+.home-section { padding-top: 28px; }
+
+.home-section__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.home-section__head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.home-section__head .home-link { font-size: 15px; }
+
+/* Product cards, in the reference's dark rounded tile. */
+.theme-dark .products { gap: 14px; }
+
+.theme-dark .product {
+  gap: 4px;
+  padding: 10px;
+  border-radius: 22px;
+  background: #161617;
+  transition: transform .5s cubic-bezier(.2,.8,.2,1), background .3s;
+}
+
+.theme-dark .product:hover { transform: scale(1.015); background: #1d1d1f; }
+.theme-dark .product__img { aspect-ratio: 1; border-radius: 16px; margin-bottom: 0; }
+.theme-dark .product__link { border-radius: 16px; }
+
+.theme-dark .product__name {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  min-height: 0;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.theme-dark .product__desc { display: none; }
+.theme-dark .product__price { color: #a1a1a6; font-weight: 400; }
+.theme-dark .product .cat { display: none; }
+.theme-dark .product__actions { margin-top: 6px; }
+
+.theme-dark .product__actions .btn-buy {
+  min-height: 38px;
+  border-radius: 99px;
+  background: #0071e3;
+  color: #fff;
+}
+
+.theme-dark .product__actions .btn-buy:hover { background: #0077ed; }
+.theme-dark .product__actions .btn-buy .wa-word { color: #fff; }
+
+.theme-dark .save-fab,
+.theme-dark .media-action {
+  background: rgba(22, 22, 23, .82);
+  border-color: rgba(255, 255, 255, .18);
+  color: #f5f5f7;
+}
+
+.theme-dark .save-fab:hover,
+.theme-dark .media-action:hover { background: rgba(44, 44, 46, .95); color: #fff; }
+
+.theme-dark .save-fab--saved { color: #ff375f; }
+
+/* Recently viewed strip keeps working, just dark. */
+.theme-dark .recent__row { gap: 14px; }
+
+/* Order steps ------------------------------------------------------------- */
+.home-order {
+  padding: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+}
+
+.home-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  flex: 3 1 480px;
+}
+
+.home-steps li { flex: 1 1 160px; }
+.home-steps .home-muted { display: block; font-size: 13px; }
+
+.home-steps h3 {
+  margin: 2px 0 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Motion ------------------------------------------------------------------ */
+@keyframes home-up { from { opacity: 0; transform: translateY(28px); } }
+@keyframes home-float { 50% { transform: translateY(-14px); } }
+@keyframes home-slide { to { transform: translateX(-50%); } }
+
+.home-rise { animation: home-up .9s cubic-bezier(.2,.8,.2,1) both; }
+.home-rise:nth-child(2) { animation-delay: .1s; }
+
+@supports (animation-timeline: view()) {
+  .home-reveal {
+    animation: home-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+  .theme-dark .home-products > li {
+    animation: home-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 30%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-rise,
+  .home-reveal,
+  .home-track,
+  .home-art { animation: none !important; }
+  .home-card,
+  .theme-dark .product { transition: none !important; }
+}
+
+/* Phone ------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  /* The reference puts the brand on the left and the controls on the right;
+     the shared header's DOM is controls-first, so reorder it here. */
+  .theme-dark .header__inner { flex-wrap: nowrap; }
+  .theme-dark .logo { order: 1; }
+  .theme-dark .header__tools { order: 2; margin-left: auto; }
+  .theme-dark .nav { order: 3; }
+
+  .home-hero__main { padding: 28px 20px; }
+  /* Stacked below the hero, the season card should be as tall as its content,
+     not stretched to the hero's height. */
+  .home-season { padding: 20px; align-self: flex-start; }
+  .home-season__media { height: 200px; }
+  .home-section__head h2 { font-size: 23px; }
+  .home-order { padding: 22px; }
+  .theme-dark .product { padding: 8px; border-radius: 18px; }
+  .theme-dark .product__name { font-size: 15px; }
+  .theme-dark .product__actions .btn-buy { min-height: 34px; font-size: 12px; }
+}

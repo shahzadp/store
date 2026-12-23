@@ -41,7 +41,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://mystore.goatcounter.com https://images.pexels.com https://*.supabase.co; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://images.pexels.com" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=116">
+<link rel="stylesheet" href="./styles.css?v=117">
+<link rel="stylesheet" href="./home.css?v=117">
 <script data-goatcounter="https://mystore.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
 <!-- Structured data: who runs the shop. Only verifiable facts. `telephone`
@@ -65,7 +66,7 @@
 }
 </script>
 </head>
-<body>
+<body class="theme-dark">
 
 <header class="header">
   <div class="header__inner">
@@ -135,56 +136,79 @@
   </div>
 </div>
 
-<main>
-  <section class="hero container">
-    <div class="hero__copy">
-      <div class="cat">New Season</div>
-      <h1 class="hero__title">One Store, Multiple Products.</h1>
-      <p class="hero__lede">Find what you need, Explore a growing collection of products across several categories, all in one place.</p>
-      <div class="hero__actions">
-        <a class="btn btn-solid" href="./shop.html">Shop all products</a>
+<main class="home">
+  <section class="home-hero container">
+    <div class="home-card home-hero__main home-rise">
+      <h1 class="home-hero__title">One Store,<br>Multiple Products.</h1>
+      <p class="home-muted home-hero__lede">Everything you need, in one place.</p>
+      <div class="home-hero__actions">
+        <a class="home-btn" href="./shop.html">Shop all</a>
         <a class="btn btn-download" href="https://github.com/shahzadp/alex-store-app/releases/latest/download/alex-store.apk">
           <span class="btn__label">Download APK</span>
           <svg class="btn__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0.03 112.41 512 287.17" width="32" height="18" aria-hidden="true" focusable="false"> <path d="m447.9 460.9 42.5-73.6c2.4-4.1.9-9.4-3.1-11.8-4.1-2.4-9.4-1-11.7 3.1l-43 74.5c-32.8-15-69.8-23.4-109.5-23.4s-76.7 8.4-109.5 23.4l-43-74.5c-2.4-4.1-7.6-5.5-11.8-3.1-4.1 2.4-5.5 7.6-3.1 11.8l42.5 73.6C124.8 500.6 75.2 574.7 67 661.5h512c-8.2-86.8-57.8-160.9-131.1-200.6M205.4 589.6c-11.9 0-21.5-9.6-21.5-21.5s9.6-21.5 21.5-21.5 21.5 9.6 21.5 21.5c0 11.8-9.6 21.5-21.5 21.5m235.1 0c-11.9 0-21.5-9.6-21.5-21.5s9.6-21.5 21.5-21.5 21.5 9.6 21.5 21.5c0 11.8-9.6 21.5-21.5 21.5" fill="#32de84" transform="translate(-66.97 -261.92)"/> </svg>
         </a>
       </div>
+      <svg class="home-art" viewBox="0 0 420 230" role="img" aria-label="Shopping bag, phone, book and gift box">
+        <ellipse cx="210" cy="212" rx="180" ry="12" fill="#2c2c2e"></ellipse>
+        <rect x="52" y="62" width="76" height="146" rx="16" fill="#2c2c2e" stroke="#8e8e93" stroke-width="3"></rect><rect x="62" y="76" width="56" height="112" rx="6" fill="#0071e3"></rect>
+        <path d="M175 82V62a35 35 0 0 1 70 0v20" fill="none" stroke="#d1d1d6" stroke-width="8" stroke-linecap="round"></path>
+        <path d="M142 74h136l12 136H130z" fill="#f5f5f7"></path><circle cx="210" cy="140" r="26" fill="#30d158"></circle><path d="M198 140l8 9 17-18" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+        <rect x="298" y="138" width="74" height="70" rx="8" fill="#ff9f7a"></rect><rect x="292" y="124" width="86" height="20" rx="6" fill="#ffb59e"></rect><path d="M335 124v84M335 124c-34-30-44 6 0 0c44 6 34-30 0 0" fill="none" stroke="#fff" stroke-width="7"></path>
+        <circle cx="330" cy="50" r="10" fill="#bf5af2"></circle><circle cx="94" cy="28" r="7" fill="#ffd60a"></circle><circle cx="380" cy="94" r="5" fill="#64d2ff"></circle>
+      </svg>
     </div>
-    <!-- Hero illustration. On desktop it sits behind the copy at low opacity
-         (see .hero__media in styles.css); on mobile it stacks beneath. -->
-    <div class="hero__media">
-      <img class="hero__img" src="./hero-banner.svg"
-           alt="Open violet shipping box holding a phone, shirt, book and grocery jar">
+
+    <a class="home-card home-season home-rise" href="./collections.html">
+      <div>
+        <h2>New Season</h2>
+        <p class="home-muted">Fresh arrivals.</p>
+        <span class="home-link">Explore &rsaquo;</span>
+      </div>
+      <div class="home-season__media" aria-hidden="true">
+        <svg class="home-season__mark" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"></circle>
+          <path d="M60 26l7 27 27 7-27 7-7 27-7-27-27-7 27-7z" fill="currentColor" opacity=".85"></path>
+        </svg>
+      </div>
+    </a>
+  </section>
+
+  <!-- Filled by app.js from the vendor profiles; hidden until there is one. -->
+  <section class="home-vendors" id="vendor-section" aria-label="Vendors" hidden>
+    <div class="home-marquee">
+      <div class="home-track" id="vendor-track"></div>
     </div>
   </section>
 
-  <section class="shop" id="shop">
-    <div class="container">
-      <div class="section-head">
-        <h2>Featured Products</h2>
-        <a class="section-head__link" href="./shop.html">View all &rarr;</a>
-      </div>
-
-      <ul class="products" id="products" aria-busy="true">
-        <li class="catalog-status">Loading catalog&hellip;</li>
-      </ul>
+  <section class="home-section container" id="shop">
+    <div class="home-section__head">
+      <h2>Featured <span class="home-muted">picks for you.</span></h2>
+      <a class="home-link" href="./shop.html">View all &rsaquo;</a>
     </div>
+
+    <ul class="products home-products" id="products" aria-busy="true">
+      <li class="catalog-status">Loading catalog&hellip;</li>
+    </ul>
   </section>
 
   <!-- Shown only when the shopper has actually opened products before;
        rendered by app.js from what this browser has stored. -->
-  <section class="recent container" id="recently" hidden aria-label="Recently viewed">
-    <div class="section-head">
+  <section class="home-section container" id="recently" hidden aria-label="Recently viewed">
+    <div class="home-section__head">
       <h2>Recently viewed</h2>
     </div>
-    <ul class="recent__row" id="recent-row"></ul>
+    <ul class="recent__row home-recent" id="recent-row"></ul>
   </section>
 
-  <section class="editorial container">
-    <div class="section-head">
-      <h2>Collections</h2>
-      <a class="section-head__link" href="./collections.html">See all &rarr;</a>
+  <section class="home-section container">
+    <div class="home-card home-order">
+      <ol class="home-steps" aria-label="How to order">
+        <li><span class="home-muted">1</span><h3>Pick a product</h3></li>
+        <li><span class="home-muted">2</span><h3>Message us</h3></li>
+        <li><span class="home-muted">3</span><h3>Confirm in chat</h3></li>
+      </ol>
+      <a class="home-btn home-btn--wa" data-whatsapp-general href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
     </div>
-    <div class="collections" id="home-collections" aria-busy="true"></div>
   </section>
 </main>
 
@@ -228,14 +252,14 @@
   </div>
 </footer>
 
-<script src="./vendor/sql-wasm.js?v=116"></script>
-<script src="./supabase-config.js?v=116"></script>
-<script src="./db.js?v=116"></script>
-<script src="./common.js?v=116"></script>
-<script src="./voucher.js?v=116"></script>
-<script src="./drawer.js?v=116"></script>
-<script src="./sticky.js?v=116"></script>
-<script src="./search.js?v=116"></script>
-<script src="./app.js?v=116"></script>
+<script src="./vendor/sql-wasm.js?v=117"></script>
+<script src="./supabase-config.js?v=117"></script>
+<script src="./db.js?v=117"></script>
+<script src="./common.js?v=117"></script>
+<script src="./voucher.js?v=117"></script>
+<script src="./drawer.js?v=117"></script>
+<script src="./sticky.js?v=117"></script>
+<script src="./search.js?v=117"></script>
+<script src="./app.js?v=117"></script>
 </body>
 </html>
