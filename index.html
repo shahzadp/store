@@ -41,8 +41,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://mystore.goatcounter.com https://images.pexels.com https://*.supabase.co; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://images.pexels.com" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=117">
-<link rel="stylesheet" href="./home.css?v=117">
+<link rel="stylesheet" href="./styles.css?v=118">
+<link rel="stylesheet" href="./home.css?v=118">
 <script data-goatcounter="https://mystore.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
 <!-- Structured data: who runs the shop. Only verifiable facts. `telephone`
@@ -158,13 +158,13 @@
       </svg>
     </div>
 
-    <a class="home-card home-season home-rise" href="./collections.html">
+    <a class="home-card home-season home-rise" href="./collections.html" id="season-card">
       <div>
-        <h2>New Season</h2>
-        <p class="home-muted">Fresh arrivals.</p>
-        <span class="home-link">Explore &rsaquo;</span>
+        <h2 id="season-title">New Season</h2>
+        <p class="home-muted" id="season-price">Fresh arrivals.</p>
+        <span class="home-link" id="season-link">Explore &rsaquo;</span>
       </div>
-      <div class="home-season__media" aria-hidden="true">
+      <div class="home-season__media" id="season-media" aria-hidden="true">
         <svg class="home-season__mark" viewBox="0 0 120 120">
           <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"></circle>
           <path d="M60 26l7 27 27 7-27 7-7 27-7-27-27-7 27-7z" fill="currentColor" opacity=".85"></path>
@@ -252,14 +252,14 @@
   </div>
 </footer>
 
-<script src="./vendor/sql-wasm.js?v=117"></script>
-<script src="./supabase-config.js?v=117"></script>
-<script src="./db.js?v=117"></script>
-<script src="./common.js?v=117"></script>
-<script src="./voucher.js?v=117"></script>
-<script src="./drawer.js?v=117"></script>
-<script src="./sticky.js?v=117"></script>
-<script src="./search.js?v=117"></script>
-<script src="./app.js?v=117"></script>
+<script src="./vendor/sql-wasm.js?v=118"></script>
+<script src="./supabase-config.js?v=118"></script>
+<script src="./db.js?v=118"></script>
+<script src="./common.js?v=118"></script>
+<script src="./voucher.js?v=118"></script>
+<script src="./drawer.js?v=118"></script>
+<script src="./sticky.js?v=118"></script>
+<script src="./search.js?v=118"></script>
+<script src="./app.js?v=118"></script>
 </body>
 </html>

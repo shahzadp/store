@@ -55,6 +55,25 @@ async function start() {
     ? featured.map(Store.productCard).join('')
     : '<li class="catalog-status">No products in the catalog yet.</li>';
 
+  // Fresh arrival: the newest product row, not an editorial placeholder.
+  const latest = Catalog.latestProduct();
+  const season = document.getElementById('season-card');
+  if (latest && season) {
+    season.href = Store.productUrl(latest);
+    const media = document.getElementById('season-media');
+    if (media) {
+      media.innerHTML = latest.image_url
+        ? `<img src="${Store.escapeHtml(latest.image_url)}" alt="">`
+        : `<span class="home-season__initial" aria-hidden="true">${Store.escapeHtml((latest.name || '?').charAt(0).toUpperCase())}</span>`;
+    }
+    const title = document.getElementById('season-title');
+    if (title) title.textContent = latest.name;
+    const price = document.getElementById('season-price');
+    if (price) price.innerHTML = Store.priceHtml(latest.price_cents);
+    const link = document.getElementById('season-link');
+    if (link) link.textContent = 'View product \u203a';
+  }
+
 
   // Recently viewed — only once the shopper has actually opened something.
   const recentSection = document.getElementById('recently');

@@ -1941,7 +1941,7 @@ $('#gc-token').value = gcToken();
 
     // A hanging fetch must not leave the panel on "Loading…" forever.
     await Promise.race([
-      Catalog.init(),
+      Catalog.init({ preferCache: false }),
       new Promise((_, reject) => setTimeout(() => reject(new Error('The catalog did not load - check your connection')), 20000)),
     ]);
     $('#s-delivery').value = Catalog.getSetting('delivery_percent') || '';

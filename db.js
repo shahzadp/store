@@ -24,19 +24,23 @@ const CATALOG_URL = './catalog.sql';
 // v4: products gained an `options` column (selectable add-ons) and the store
 // gained a delivery percentage and a voucher. A v3 draft predates them, so it
 // is discarded rather than half-read.
-const DRAFT_KEY = 'alexstore.catalogDraft.v4';
+const DRAFT_KEY = 'alexstore.catalogDraft.v4';
+
+// The last published catalog this browser read. It lets the shop paint before
+// Supabase answers; the copy is refreshed in the background for the next visit.
+const CATALOG_CACHE_KEY = 'alexstore.catalogCache.v1';
 
 const Catalog = (() => {
   let db = null;
   let sql = null;
 
   /** Boot sql.js and build the in-memory database. */
-  async function init() {
-    if (db) return db;
-
-    sql = await initSqlJs({ locateFile: (file) => SQLJS_BASE + file });
-
-    let source = await loadCatalogSource();
+  async function init({ preferCache = true } = {}) {
+    if (db) return db;
+
+    sql = await initSqlJs({ locateFile: (file) => SQLJS_BASE + file });
+
+    let source = await loadCatalogSource(preferCache);
     db = new sql.Database();
 
     try {
@@ -46,9 +50,9 @@ const Catalog = (() => {
       // lock the user out of the admin: fall back to the published catalog.
       if (hasDraft()) {
         console.warn('Local draft could not be parsed, discarding:', err);
-        clearDraft();
-        source = await loadCatalogSource();
-        db.run(source);
+        clearDraft();
+        source = await loadCatalogSource(false);
+        db.run(source);
       } else {
         throw err;
       }
@@ -86,6 +90,22 @@ const Catalog = (() => {
    * and answers. This is what makes a publish live without a redeploy; the
    * repo copy of catalog.sql stays as the fallback.
    */
+  function readCatalogCache() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || 'null');
+      return saved && typeof saved.text === 'string' &&
+        saved.text.includes('CREATE TABLE IF NOT EXISTS products') ? saved.text : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeCatalogCache(text) {
+    try {
+      localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ at: Date.now(), text }));
+    } catch (_) { /* full or private mode: the network path still works */ }
+  }
+
   async function fetchPublishedCatalog() {
     if (typeof SUPABASE_URL !== 'string' || !/^https:\/\/.+/.test(SUPABASE_URL)) return null;
     if (typeof SUPABASE_KEY !== 'string' || SUPABASE_KEY.length < 20) return null;
@@ -107,22 +127,34 @@ const Catalog = (() => {
     const rows = await res.json();
     const content = rows.length ? rows[0].content : '';
     // A half-published catalog must not take the site down: the local copy wins.
-    return content.includes('CREATE TABLE IF NOT EXISTS products') ? content : null;
+    if (!content.includes('CREATE TABLE IF NOT EXISTS products')) return null;
+    writeCatalogCache(content);
+    return content;
   }
-  async function loadCatalogSource() {
-    const draft = localStorage.getItem(DRAFT_KEY);
-    if (draft) return draft;
-
-    try {
+  async function loadCatalogSource(preferCache = true) {
+    const draft = localStorage.getItem(DRAFT_KEY);
+    if (draft) return draft;
+
+    const cached = preferCache ? readCatalogCache() : null;
+    if (cached) {
+      // Paint from the last published copy, then refresh it for the next
+      // visit. Nothing on this page waits for the network.
+      fetchPublishedCatalog().catch(() => null);
+      return cached;
+    }
+
+    try {
       const cloud = await fetchPublishedCatalog().catch(() => null);
       if (cloud) return cloud;
-      const res = await fetch(CATALOG_URL, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.text();
-    } catch (err) {
-      throw new Error(`Could not load catalog.sql (${err.message})`);
-    }
-  }
+      const res = await fetch(CATALOG_URL, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      writeCatalogCache(text);
+      return text;
+    } catch (err) {
+      throw new Error(`Could not load catalog.sql (${err.message})`);
+    }
+  }
 
   /** True when this browser holds unpublished edits. */
   function hasDraft() {
@@ -323,9 +355,14 @@ ${vectors.length ? `\n-- Semantic search index.\nDELETE FROM product_vectors;\n\
 
   /* ---------------------------------------------------------------- model */
 
-  function listProducts() {
-    return all('SELECT * FROM products ORDER BY sort_order ASC, id ASC');
-  }
+  function listProducts() {
+    return all('SELECT * FROM products ORDER BY sort_order ASC, id ASC');
+  }
+
+  /** The newest product row, for the home page's Fresh arrival card. */
+  function latestProduct() {
+    return one('SELECT * FROM products ORDER BY id DESC LIMIT 1') || null;
+  }
 
   /**
    * Editorial collections. Intentionally a separate table with no relation to
@@ -1121,9 +1158,10 @@ function withRefundPolicy(text) {
 
   return {
     init,
-    isReady,
-    listProducts,
-    listCollections,
+    isReady,
+    listProducts,
+    latestProduct,
+    listCollections,
     getSetting,
 
     REFUND_POLICY,

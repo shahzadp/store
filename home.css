@@ -28,6 +28,7 @@ body.theme-dark {
   --accent-hover: #0077ed;
   --wa-green-on-light: #30d158;
   --wa-green-on-accent: #a7f3c1;
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --radius: 22px;
   --radius-sm: 16px;
   --container: 1120px;
@@ -225,6 +226,8 @@ body.theme-dark {
 }
 
 .home-season__mark { width: 96px; height: 96px; }
+.home-season__media img { width: 100%; height: 100%; object-fit: cover; }
+.home-season__initial { font-size: 56px; font-weight: 600; color: #c7c7cc; }
 
 /* Vendor marquee ---------------------------------------------------------- */
 .home-vendors { padding: 20px 0; overflow: hidden; }
