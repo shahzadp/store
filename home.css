@@ -393,6 +393,30 @@ body.theme-dark {
 
 .theme-dark .recent__row::-webkit-scrollbar { display: none; }
 
+/* The platform badge was ink-on-dark: in the dark theme both sides turned
+   near-white. Keep the app's black disc and white glyph, with a hairline edge
+   so the disc does not merge into the card behind it. */
+.theme-dark .vendor-card__social-badge {
+  background: #000;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, .28);
+}
+
+.theme-dark .vendor-card__social:hover .vendor-card__social-badge {
+  background: #1d1d1f;
+  border-color: rgba(255, 255, 255, .5);
+}
+
+/* The old light layout put a tinted band behind .shop with 88px of vertical
+   padding. The dark design is a black page with cards, so the band goes and
+   the section keeps only breathing room. */
+.theme-dark .shop {
+  background: transparent;
+  padding: 24px 0 8px;
+}
+
+.theme-dark .shop--flush { padding-top: 20px; }
+
 /* Order steps ------------------------------------------------------------- */
 .home-order {
   padding: 28px;
