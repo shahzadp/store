@@ -70,8 +70,15 @@ create table if not exists public.vendor_sync_config (
   price_unit   text        not null default 'rupees' check (price_unit in ('rupees', 'paisa')),
   photo_field  text        not null default 'photo_url',
   stock_field  text        not null default 'in_stock',
+  -- The category a newly imported product gets. Existing products keep the
+  -- category they already have.
+  default_category text   not null default 'General',
   updated_at   timestamptz not null default now()
 );
+
+-- The table predates default_category; create table if not exists cannot add it.
+alter table public.vendor_sync_config
+  add column if not exists default_category text not null default 'General';
 
 alter table public.vendor_sync_config enable row level security;
 

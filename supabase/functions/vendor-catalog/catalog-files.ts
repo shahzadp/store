@@ -95,6 +95,7 @@ export interface VendorRowConfig {
   price_unit: 'rupees' | 'paisa';
   photo_field: string;
   stock_field: string;
+  default_category: string;
 }
 
 export const DEFAULT_VENDOR_ROW_CONFIG: VendorRowConfig = {
@@ -105,6 +106,7 @@ export const DEFAULT_VENDOR_ROW_CONFIG: VendorRowConfig = {
   price_unit: 'rupees',
   photo_field: 'photo_url',
   stock_field: 'in_stock',
+  default_category: 'General',
 };
 
 /** Reads `a.b.c` out of a row, so a nested JSON column needs no special case. */
@@ -512,6 +514,7 @@ export async function importVendorProduct(
   catalog: CatalogData,
   row: VendorProductRow,
   embedOne: (text: string) => Promise<string>,
+  defaultCategory = 'General',
 ): Promise<{ changed: boolean; action: 'added' | 'updated' | 'unchanged' | 'skipped'; slug?: string; embedded?: boolean }> {
   const vendor = String(row.vendor || '').trim();
   const name = String(row.name || '').trim();
@@ -543,7 +546,7 @@ export async function importVendorProduct(
     }
   }
 
-  const category = existing ? existing.category || 'General' : 'General';
+  const category = existing ? existing.category || defaultCategory : defaultCategory;
   const description = pieces ? pieces : (existing ? existing.description || '' : '');
   const specs: Record<string, string> = pieces
     ? { Pieces: pieces }

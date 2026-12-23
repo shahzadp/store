@@ -68,7 +68,7 @@ async function vendorRowConfig(vendor: string): Promise<Partial<VendorRowConfig>
   try {
     const response = await fetch(
       `${SUPABASE_URL}/rest/v1/vendor_sync_config?vendor=eq.${encodeURIComponent(vendor)}` +
-        '&select=id_field,name_field,pieces_field,price_field,price_unit,photo_field,stock_field',
+        '&select=id_field,name_field,pieces_field,price_field,price_unit,photo_field,stock_field,default_category',
       { headers: authHeaders },
     );
     if (!response.ok) return {};
@@ -145,8 +145,9 @@ async function syncCatalog(options: {
   vendor: string;
   row?: VendorProductRow;
   deletedSourceId?: string;
+  defaultCategory?: string;
 }): Promise<SyncResult> {
-  const { vendor, row, deletedSourceId } = options;
+  const { vendor, row, deletedSourceId, defaultCategory } = options;
   const base = SUPABASE_URL.replace(/\/+$/, '');
 
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -176,7 +177,12 @@ async function syncCatalog(options: {
       const removed = removeVendorProduct(catalog, vendor, deletedSourceId);
       result = { changed: removed.changed, action: removed.changed ? 'removed' : 'unchanged', slug: removed.slug };
     } else if (row) {
-      result = await importVendorProduct(catalog, { ...row, vendor }, embedOne);
+      result = await importVendorProduct(
+        catalog,
+        { ...row, vendor },
+        embedOne,
+        defaultCategory,
+      );
     } else {
       return { changed: false, action: 'unchanged' };
     }
@@ -309,7 +315,11 @@ Deno.serve(async (req) => {
     if (!deleted.ok) return json({ error: `unmirror failed (${deleted.status})` }, 502);
 
     try {
-      const synced = await syncCatalog({ vendor, deletedSourceId: productId });
+      const synced = await syncCatalog({
+        vendor,
+        deletedSourceId: productId,
+        defaultCategory: rowConfig.default_category,
+      });
       return json({ ok: true, vendor, deleted: productId, catalog: synced });
     } catch (err) {
       return json({ error: `catalog sync failed: ${err instanceof Error ? err.message : String(err)}` }, 502);
@@ -330,7 +340,11 @@ Deno.serve(async (req) => {
   if (!mirrored.ok) return json({ error: `mirror failed (${mirrored.status})` }, 502);
 
   try {
-    const synced = await syncCatalog({ vendor, row: mirroredRow });
+    const synced = await syncCatalog({
+      vendor,
+      row: mirroredRow,
+      defaultCategory: rowConfig.default_category,
+    });
     return json({ ok: true, vendor, product: productId, catalog: synced });
   } catch (err) {
     return json({ error: `catalog sync failed: ${err instanceof Error ? err.message : String(err)}` }, 502);
