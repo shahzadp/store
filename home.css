@@ -339,12 +339,38 @@ body.theme-dark {
 .theme-dark .product__actions .btn-buy {
   min-height: 38px;
   border-radius: 99px;
-  background: #0071e3;
-  color: #fff;
 }
 
-.theme-dark .product__actions .btn-buy:hover { background: #0077ed; }
-.theme-dark .product__actions .btn-buy .wa-word { color: #fff; }
+/* WhatsApp actions are the green of the Home hero everywhere - never the
+   blue of a generic button. Voucher and "browse" buttons stay blue. */
+.theme-dark .btn-buy,
+.theme-dark .buybar__cta,
+.theme-dark #buy-link,
+.theme-dark [data-whatsapp-general].btn-solid,
+.theme-dark .vendor-card .btn-solid,
+.theme-dark .quickview .btn-solid {
+  background: #25d366;
+  color: #04210f;
+}
+
+.theme-dark .btn-buy:hover,
+.theme-dark .buybar__cta:hover,
+.theme-dark #buy-link:hover,
+.theme-dark [data-whatsapp-general].btn-solid:hover,
+.theme-dark .vendor-card .btn-solid:hover,
+.theme-dark .quickview .btn-solid:hover {
+  background: #3be37a;
+  color: #04210f;
+}
+
+.theme-dark .btn-buy .wa-word,
+.theme-dark .buybar__cta .wa-word,
+.theme-dark #buy-link .wa-word,
+.theme-dark [data-whatsapp-general] .wa-word,
+.theme-dark .vendor-card .btn-solid .wa-word,
+.theme-dark .quickview .btn-solid .wa-word {
+  color: #04210f;
+}
 
 .theme-dark .save-fab,
 .theme-dark .media-action {
