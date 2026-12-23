@@ -143,6 +143,9 @@ const Store = (() => {
     } else if (host === 'x.com' || host === 'twitter.com') {
       platform = host === 'x.com' ? 'X' : 'Twitter';
       handle = atHandle(segments[0] || '');
+    } else if (host === 'shahzadp.github.io' && parsed.pathname.toLowerCase().startsWith('/portfolio')) {
+      platform = 'Portfolio';
+      handle = 'shahzadp.github.io';
     } else if (platform) {
       platform = platform.charAt(0).toUpperCase() + platform.slice(1);
     }

@@ -11,6 +11,9 @@ function socialIcon(platform) {
     // The same single music note the app uses for TikTok.
     return `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"></path></svg>`;
   }
+  if (platform === 'Portfolio') {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg>`;
+  }
   return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"></path></svg>`;
 }
 
@@ -59,22 +62,23 @@ async function start() {
     ? `<a class="btn btn-solid" href="${Store.escapeHtml(Store.vendorContactLink(vendor))}" target="_blank" rel="noopener">Contact on WhatsApp</a>`
     : '';
 
-  // A vendor's public profile, if set: never the raw URL, just the platform
+  // A vendor's public links, if set: never the raw URL, just the platform
   // and handle in a tappable pill beside the contact button.
-  const link = vendor ? Store.vendorLinkMeta(vendor.link_url) : null;
-  const social = link
-    ? `<a class="vendor-card__social" href="${Store.escapeHtml(link.url)}" target="_blank" rel="noopener"
-          aria-label="${Store.escapeHtml(`${name} on ${link.platform}${link.handle ? ` (${link.handle})` : ''}`)}">
+  const links = vendor
+    ? [vendor.link_url, vendor.portfolio_url].map(Store.vendorLinkMeta).filter(Boolean)
+    : [];
+  const social = links.map((item) => `
+      <a class="vendor-card__social" href="${Store.escapeHtml(item.url)}" target="_blank" rel="noopener"
+          aria-label="${Store.escapeHtml(`${name} on ${item.platform}${item.handle ? ` (${item.handle})` : ''}`)}">
         <span class="vendor-card__social-badge" aria-hidden="true">
-          ${socialIcon(link.platform)}
+          ${socialIcon(item.platform)}
         </span>
         <span class="vendor-card__social-copy">
-          <span class="vendor-card__social-platform">${Store.escapeHtml(link.platform)}</span>
-          ${link.handle ? `<span class="vendor-card__social-handle">${Store.escapeHtml(link.handle)}</span>` : ''}
+          <span class="vendor-card__social-platform">${Store.escapeHtml(item.platform)}</span>
+          ${item.handle ? `<span class="vendor-card__social-handle">${Store.escapeHtml(item.handle)}</span>` : ''}
         </span>
         <svg class="vendor-card__social-go" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
-      </a>`
-    : '';
+      </a>`).join('');
 
   const actions = whatsapp || social
     ? `<div class="vendor-card__actions">${whatsapp}${social}</div>`

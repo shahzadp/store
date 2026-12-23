@@ -38,9 +38,14 @@ const Catalog = (() => {
   async function init({ preferCache = true } = {}) {
     if (db) return db;
 
-    sql = await initSqlJs({ locateFile: (file) => SQLJS_BASE + file });
-
-    let source = await loadCatalogSource(preferCache);
+    // The wasm and the catalog are independent: start both at once instead of
+    // paying the network round trip after the engine has finished loading.
+    const [loadedSql, loadedSource] = await Promise.all([
+      initSqlJs({ locateFile: (file) => SQLJS_BASE + file }),
+      loadCatalogSource(preferCache),
+    ]);
+    sql = loadedSql;
+    let source = loadedSource;
     db = new sql.Database();
 
     try {
@@ -67,9 +72,10 @@ const Catalog = (() => {
     try { db.run("UPDATE products SET vendor = supplier WHERE (vendor IS NULL OR vendor = '') AND supplier IS NOT NULL AND supplier != ''"); } catch (err) { /* no supplier column */ }
 
     // Vendors arrived later: older published catalogs get the table in memory.
-    db.run("CREATE TABLE IF NOT EXISTS vendors (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, description TEXT NOT NULL DEFAULT '', image_url TEXT, whatsapp TEXT, link_url TEXT, verified TEXT, sort_order INTEGER NOT NULL DEFAULT 0)");
-    // Older published catalogs predate the vendor's profile link and check mark.
+    db.run("CREATE TABLE IF NOT EXISTS vendors (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, description TEXT NOT NULL DEFAULT '', image_url TEXT, whatsapp TEXT, link_url TEXT, portfolio_url TEXT, verified TEXT, sort_order INTEGER NOT NULL DEFAULT 0)");
+    // Older published catalogs predate the vendor's links and check mark.
     try { db.run("ALTER TABLE vendors ADD COLUMN link_url TEXT"); } catch (err) { /* already present */ }
+    try { db.run("ALTER TABLE vendors ADD COLUMN portfolio_url TEXT"); } catch (err) { /* already present */ }
     try { db.run("ALTER TABLE vendors ADD COLUMN verified TEXT"); } catch (err) { /* already present */ }
 
     // Guard against a malformed catalog silently producing an empty site.
@@ -93,8 +99,9 @@ const Catalog = (() => {
   function readCatalogCache() {
     try {
       const saved = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || 'null');
-      return saved && typeof saved.text === 'string' &&
-        saved.text.includes('CREATE TABLE IF NOT EXISTS products') ? saved.text : null;
+      if (!saved || typeof saved.text !== 'string' ||
+        !saved.text.includes('CREATE TABLE IF NOT EXISTS products')) return null;
+      return { text: saved.text, at: Number(saved.at) || 0 };
     } catch (_) {
       return null;
     }
@@ -137,10 +144,13 @@ const Catalog = (() => {
 
     const cached = preferCache ? readCatalogCache() : null;
     if (cached) {
-      // Paint from the last published copy, then refresh it for the next
-      // visit. Nothing on this page waits for the network.
-      fetchPublishedCatalog().catch(() => null);
-      return cached;
+      // Paint from the last published copy. Only a copy older than five
+      // minutes spends a request refreshing itself; nothing on this page
+      // waits for it either way.
+      if (Date.now() - cached.at > 5 * 60 * 1000) {
+        fetchPublishedCatalog().catch(() => null);
+      }
+      return cached.text;
     }
 
     try {
@@ -195,22 +205,23 @@ const Catalog = (() => {
     const vendorLines = vendorRows
       .map(
         (v) =>
-          `  (${escape(v.name)}, ${escape(v.description)}, ${escape(v.image_url)}, ${escape(v.whatsapp)}, ${escape(v.link_url ?? null)}, ${escape(v.verified ?? null)}, ${v.sort_order})`,
+          `  (${escape(v.name)}, ${escape(v.description)}, ${escape(v.image_url)}, ${escape(v.whatsapp)}, ${escape(v.link_url ?? null)}, ${escape(v.portfolio_url ?? null)}, ${escape(v.verified ?? null)}, ${v.sort_order})`,
       )
       .join(',\n');
 
     // An empty VALUES list would be a syntax error, so the whole statement
     // disappears when there is no vendor profile yet.
     const vendorBlock = vendorRows.length
-      ? `INSERT INTO vendors (name, description, image_url, whatsapp, link_url, verified, sort_order) VALUES
+      ? `INSERT INTO vendors (name, description, image_url, whatsapp, link_url, portfolio_url, verified, sort_order) VALUES
 ${vendorLines}
 ON CONFLICT (name) DO UPDATE SET
-  description = excluded.description,
-  image_url   = excluded.image_url,
-  whatsapp    = excluded.whatsapp,
-  link_url    = excluded.link_url,
-  verified    = excluded.verified,
-  sort_order  = excluded.sort_order;
+  description   = excluded.description,
+  image_url     = excluded.image_url,
+  whatsapp      = excluded.whatsapp,
+  link_url      = excluded.link_url,
+  portfolio_url = excluded.portfolio_url,
+  verified      = excluded.verified,
+  sort_order    = excluded.sort_order;
 `
       : '';
 
@@ -280,6 +291,7 @@ CREATE TABLE IF NOT EXISTS vendors (
   image_url   TEXT,
   whatsapp    TEXT,
   link_url    TEXT,
+  portfolio_url TEXT,
   verified    TEXT,
   sort_order  INTEGER NOT NULL DEFAULT 0
 );
@@ -900,6 +912,7 @@ function withRefundPolicy(text) {
       image_url: v.image_url || null,
       whatsapp: v.whatsapp || '',
       link_url: v.link_url || null,
+      portfolio_url: v.portfolio_url || null,
       verified: v.verified || null,
     }));
 
@@ -1082,6 +1095,13 @@ function withRefundPolicy(text) {
     if (linkUrl && linkUrl.length > 500) errors.link_url = 'Max 500 characters';
     if (linkUrl && !/^https?:\/\//i.test(linkUrl)) errors.link_url = 'Must be an http(s) URL';
 
+    const portfolioUrl =
+      typeof input.portfolio_url === 'string' && input.portfolio_url.trim()
+        ? input.portfolio_url.trim()
+        : null;
+    if (portfolioUrl && portfolioUrl.length > 500) errors.portfolio_url = 'Max 500 characters';
+    if (portfolioUrl && !/^https?:\/\//i.test(portfolioUrl)) errors.portfolio_url = 'Must be an http(s) URL';
+
     // A check mark is a claim about the vendor, so only two named tiers exist.
     const verifiedRaw =
       typeof input.verified === 'string' ? input.verified.trim().toLowerCase() : '';
@@ -1101,6 +1121,7 @@ function withRefundPolicy(text) {
         image_url: imageUrl,
         whatsapp,
         link_url: linkUrl,
+        portfolio_url: portfolioUrl,
         verified,
         sort_order: Number.isInteger(Number(input.sort_order)) ? Number(input.sort_order) : 0,
       },
@@ -1120,8 +1141,8 @@ function withRefundPolicy(text) {
       value.sort_order = next ? next.n : 0;
     }
     run(
-      'INSERT INTO vendors (name, description, image_url, whatsapp, link_url, verified, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.verified, value.sort_order],
+      'INSERT INTO vendors (name, description, image_url, whatsapp, link_url, portfolio_url, verified, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.portfolio_url, value.verified, value.sort_order],
     );
     saveDraft();
     return { ok: true, value };
@@ -1140,8 +1161,8 @@ function withRefundPolicy(text) {
       value.sort_order = old.sort_order;
     }
     run(
-      'UPDATE vendors SET name = ?, description = ?, image_url = ?, whatsapp = ?, link_url = ?, verified = ?, sort_order = ? WHERE id = ?',
-      [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.verified, value.sort_order, id],
+      'UPDATE vendors SET name = ?, description = ?, image_url = ?, whatsapp = ?, link_url = ?, portfolio_url = ?, verified = ?, sort_order = ? WHERE id = ?',
+      [value.name, value.description, value.image_url, value.whatsapp, value.link_url, value.portfolio_url, value.verified, value.sort_order, id],
     );
     // Products follow a rename, or their vendor tag would orphan.
     if (old && old.name !== value.name) {

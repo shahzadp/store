@@ -1384,7 +1384,7 @@ function renderVendors() {
     const name = p.vendor || '';
     if (!name) return;
     if (!byName.has(name)) {
-      byName.set(name, { id: null, name, description: '', image_url: null, whatsapp: '', link_url: null, verified: null, sort_order: 0, products: 0 });
+      byName.set(name, { id: null, name, description: '', image_url: null, whatsapp: '', link_url: null, portfolio_url: null, verified: null, sort_order: 0, products: 0 });
     }
     byName.get(name).products += 1;
   });
@@ -1451,6 +1451,8 @@ function fillVendorForm(vendor) {
 
   $('#v-link').value = vendor.link_url || '';
 
+  $('#v-portfolio').value = vendor.portfolio_url || '';
+
   $('#v-verified').value = vendor.verified || '';
 
   $('#v-description').value = vendor.description || '';
@@ -1484,6 +1486,8 @@ $('#vendor-form').addEventListener('submit', (event) => {
     whatsapp: $('#v-wa').value,
 
     link_url: $('#v-link').value,
+
+    portfolio_url: $('#v-portfolio').value,
 
     verified: $('#v-verified').value,
 

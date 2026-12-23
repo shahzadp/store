@@ -41,8 +41,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://mystore.goatcounter.com https://images.pexels.com https://*.supabase.co; media-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://images.pexels.com" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=123">
-<link rel="stylesheet" href="./home.css?v=123">
+<!-- The published catalog's origin (supabase-config.js). Opening DNS + TLS
+     before db.js runs removes that handshake from the first catalog fetch. -->
+<link rel="preconnect" href="https://eyiyoluyrkgtquvqipxk.supabase.co" crossorigin>
+<!-- sql.js needs this wasm on every page; preloading starts it with the HTML
+     instead of after the script below has parsed. -->
+<link rel="preload" href="./vendor/sql-wasm.wasm" as="fetch" type="application/wasm" crossorigin>
+<link rel="stylesheet" href="./styles.css?v=124">
+<link rel="stylesheet" href="./home.css?v=124">
 <script data-goatcounter="https://mystore.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
 <!-- Structured data: who runs the shop. Only verifiable facts. `telephone`
@@ -205,14 +211,14 @@
   </div>
 </footer>
 
-<script src="./vendor/sql-wasm.js?v=123"></script>
-<script src="./supabase-config.js?v=123"></script>
-<script src="./db.js?v=123"></script>
-<script src="./common.js?v=123"></script>
-<script src="./voucher.js?v=123"></script>
-<script src="./drawer.js?v=123"></script>
-<script src="./sticky.js?v=123"></script>
-<script src="./search.js?v=123"></script>
-<script src="./vendor.js?v=123"></script>
+<script src="./vendor/sql-wasm.js?v=124"></script>
+<script src="./supabase-config.js?v=124"></script>
+<script src="./db.js?v=124"></script>
+<script src="./common.js?v=124"></script>
+<script src="./voucher.js?v=124"></script>
+<script src="./drawer.js?v=124"></script>
+<script src="./sticky.js?v=124"></script>
+<script src="./search.js?v=124"></script>
+<script src="./vendor.js?v=124"></script>
 </body>
 </html>
