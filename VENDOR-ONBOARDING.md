@@ -67,15 +67,23 @@ The durable record is the code: `supabase/vendor-catalogs.sql`, the
 
 From least to most access:
 
-### 1. One generated SQL script (recommended)
+### 1. One generated SQL script (built)
 
-The store admin could collect the vendor name, generate a secret, insert its
-hash into `vendor_secrets`, and give the vendor one script to run in their
-Supabase SQL editor. The script would create the products table, the photo
-storage bucket and policies, and the webhook trigger pointing at our function.
+    node scripts/vendor-onboarding.mjs --name "Vendor Name"
+
+This creates a single-use invite in `vendor_invites`, generates a webhook
+secret, and fills `supabase/vendor-onboarding.template.sql`. The output file
+(default `D:\dev\Scratch\vendor-onboarding-<vendor>.sql`) contains the secret,
+so it is never committed.
+
+The vendor runs that one file once in their Supabase SQL editor. It creates the
+`products` table, the photo bucket and policies, enables `pg_net`, and installs
+the webhook trigger. The trigger carries both the secret and the invite; the
+first product change spends the invite and registers the vendor in
+`vendor_secrets` automatically. There is no second snippet to run afterwards.
 
 The vendor still: creates a Supabase project, runs the script, adds products.
-No step-by-step rabbit hole, and no keys leave their hands.
+No step-by-step rabbit hole, and no long-lived keys leave their hands.
 
 ### 2. Token-assisted provisioning
 
@@ -104,8 +112,10 @@ sign-in and per-vendor RLS. It is a product decision, not just plumbing.
 
 ## Verification checklist for a new vendor
 
+- [ ] `vendor_invites` has the vendor's one-time invite.
+- [ ] The vendor webhook sends `x-vendor-secret` and `x-vendor-invite`.
+- [ ] The first product change spends the invite and fills `vendor_secrets`.
 - [ ] `vendor_secrets` has the vendor's secret hash.
-- [ ] The vendor webhook sends `x-vendor-secret`.
 - [ ] A test insert appears in `vendor_products` and in the live catalog.
 - [ ] An update changes the name, price or photo.
 - [ ] A delete removes the product.

@@ -125,3 +125,63 @@ grant execute on function public.publish_catalog(text, text, timestamptz, timest
 --   insert into public.vendor_secrets (vendor, secret_hash)
 --   values ('Vendor Name', '<sha256 hex of the secret>')
 --   on conflict (vendor) do update set secret_hash = excluded.secret_hash;
+--
+-- The onboarding script does the same thing without a manual step: it carries a
+-- one-time invite, and the vendor's first webhook spends it.
+
+-- One-time invite for a new vendor. Only the code's hash is stored; the raw
+-- code lives in the generated onboarding SQL the vendor runs.
+create table if not exists public.vendor_invites (
+  code_hash  text        primary key,
+  vendor     text        not null,
+  expires_at timestamptz not null default now() + interval '90 days',
+  used_at    timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table public.vendor_invites enable row level security;
+
+-- No policies: the Edge Function (service role) is the only reader/writer.
+grant select, insert, update on public.vendor_invites to service_role;
+
+-- Spends an invite and registers the vendor's secret atomically. Returns the
+-- vendor name, or null when the invite is missing, expired or already used.
+create or replace function public.claim_vendor_invite(
+  p_code_hash text,
+  p_secret_hash text
+)
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_vendor text;
+begin
+  update public.vendor_invites
+     set used_at = now()
+   where code_hash = p_code_hash
+     and used_at is null
+     and expires_at > now()
+  returning vendor into v_vendor;
+
+  if v_vendor is null then
+    return null;
+  end if;
+
+  if exists (select 1 from public.vendor_secrets where vendor = v_vendor) then
+    -- Raising rolls the update back, so the invite stays usable. A fresh
+    -- invite must never silently re-key an existing vendor.
+    raise exception 'vendor % is already registered', v_vendor;
+  end if;
+
+  insert into public.vendor_secrets (vendor, secret_hash)
+  values (v_vendor, p_secret_hash);
+
+  return v_vendor;
+end;
+$$;
+
+revoke all on function public.claim_vendor_invite(text, text) from public;
+revoke all on function public.claim_vendor_invite(text, text) from anon, authenticated;
+grant execute on function public.claim_vendor_invite(text, text) to service_role;

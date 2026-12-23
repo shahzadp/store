@@ -194,17 +194,40 @@ Deno.serve(async (req) => {
   const secret = req.headers.get('x-vendor-secret') ?? '';
   if (!secret) return json({ error: 'missing x-vendor-secret' }, 401);
 
-  // Who is this? The hash lookup is the authentication.
+  // Who is this? The hash lookup is the authentication. A new vendor's first
+  // webhook also carries a one-time invite, which registers the secret - so the
+  // onboarding SQL has no separate store-side step to run later.
   const hash = await sha256(secret);
   const who = await fetch(
     `${SUPABASE_URL}/rest/v1/vendor_secrets?select=vendor&secret_hash=eq.${hash}`,
     { headers: authHeaders },
   );
   const rows = await who.json();
-  if (!Array.isArray(rows) || rows.length === 0) {
-    return json({ error: 'unknown vendor' }, 401);
+  let vendor: string | null =
+    Array.isArray(rows) && rows.length > 0 ? String(rows[0].vendor) : null;
+
+  if (!vendor) {
+    const invite = req.headers.get('x-vendor-invite') ?? '';
+    if (!invite) return json({ error: 'unknown vendor' }, 401);
+
+    const inviteHash = await sha256(invite);
+    const claimed = await fetch(`${SUPABASE_URL}/rest/v1/rpc/claim_vendor_invite`, {
+      method: 'POST',
+      headers: { ...authHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_code_hash: inviteHash, p_secret_hash: hash }),
+    });
+    if (!claimed.ok) {
+      const detail = await claimed.text().catch(() => '');
+      return json({
+        error: `invite not accepted${detail ? `: ${detail.slice(0, 120)}` : ''}`,
+      }, 401);
+    }
+    const claimedVendor = await claimed.json().catch(() => null);
+    if (typeof claimedVendor !== 'string' || !claimedVendor) {
+      return json({ error: 'unknown vendor' }, 401);
+    }
+    vendor = claimedVendor;
   }
-  const vendor = rows[0].vendor as string;
 
   let payload: {
     type?: string;
