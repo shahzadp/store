@@ -85,6 +85,70 @@ const Store = (() => {
     return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
   }
 
+  /* Precise location for delivery, attached to the prefilled order message.
+     High accuracy asks the device for its best fix (GPS on a phone) rather
+     than a coarse network estimate. Nothing is sent until the shopper taps
+     Send in WhatsApp, and a denied/slow fix leaves the normal message alone. */
+  let locationDenied = false;
+
+  function preciseLocation() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) { resolve(null); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+        }),
+        (err) => {
+          if (err && err.code === 1) locationDenied = true;
+          resolve(null);
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 },
+      );
+    });
+  }
+
+  /** Appends the location line to an existing wa.me URL. Reading and setting
+      the `text` parameter through URL keeps all product/vendor routing intact
+      and encodes the newline exactly once. */
+  function withLocation(waUrl, loc) {
+    try {
+      const url = new URL(waUrl);
+      const text = url.searchParams.get('text') || '';
+      const line = `Location: https://maps.google.com/?q=${loc.lat.toFixed(6)},${loc.lng.toFixed(6)}`;
+      url.searchParams.set('text', `${text}\n${line}`);
+      return url.toString();
+    } catch (_) {
+      return waUrl;
+    }
+  }
+
+  /** Every WhatsApp link on the site goes through wa.me, so one delegated
+      listener covers product cards, the buy strip and general chat links. */
+  function initWhatsAppLocation() {
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href*="wa.me/"]');
+      if (!link || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (locationDenied || !navigator.geolocation) return;
+
+      event.preventDefault();
+      // Open a blank tab inside the click gesture; popup blockers would
+      // reject a window.open after the geolocation prompt resolves. Phones
+      // navigate in the same tab so wa.me opens WhatsApp directly.
+      const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+      const popup = link.target === '_blank' && !coarse ? window.open('', '_blank') : null;
+      if (popup) popup.opener = null;
+
+      preciseLocation().then((loc) => {
+        const dest = loc ? withLocation(link.href, loc) : link.href;
+        if (popup) popup.location.href = dest;
+        else window.location.href = dest;
+      });
+    });
+  }
+
   function generalLink() {
     return whatsappLink(`Hi ${storeName}! I have a question about your products.`);
   }
@@ -677,6 +741,7 @@ const Store = (() => {
     document.querySelectorAll('[data-whatsapp-general]').forEach((el) => {
       el.setAttribute('href', generalLink());
     });
+    initWhatsAppLocation();
 
     // Delivery is a percentage of the order, read from the catalog so this
     // page and the Android app format the same number.
@@ -730,5 +795,7 @@ const Store = (() => {
     initSaved,
     initQuickView,
     updateSavedBadges,
+    preciseLocation,
+    withLocation,
   };
 })();
