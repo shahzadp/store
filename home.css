@@ -375,6 +375,12 @@ body.theme-dark {
   color: #04210f;
 }
 
+/* The sidebar's "Order on WhatsApp" is a text link on black, not a solid
+   green button: keep the word bright green so it reads at a glance. */
+.theme-dark .nav__wa .wa-word {
+  color: #30d158;
+}
+
 .theme-dark .save-fab,
 .theme-dark .media-action {
   background: rgba(22, 22, 23, .82);
