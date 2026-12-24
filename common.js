@@ -86,10 +86,11 @@ const Store = (() => {
   }
 
   /* Precise location for delivery, attached to the prefilled order message.
-     The Buy tap NEVER waits on GPS: the link's href is rewritten synchronously
-     from the last cached fix and the browser opens it at once. A high-accuracy
-     fix is refreshed in the background on load and after each tap, so the
-     coordinates are ready before the shopper needs them. */
+     A cached fix makes every Buy tap instant (synchronous href rewrite, no
+     preventDefault). Only the very first tap, when the browser has no fix yet,
+     waits briefly for the permission prompt + GPS so that tap still carries
+     the location link. A high-accuracy fix is refreshed in the background on
+     load and after taps so the cache stays ready. */
   const GEO_CACHE_KEY = 'alexstore.geo.v1';
   let geoCache = (() => {
     try { return JSON.parse(sessionStorage.getItem(GEO_CACHE_KEY) || 'null'); }
@@ -134,7 +135,7 @@ const Store = (() => {
         geoRefreshing = false;
         if (err && err.code === 1) geoPermission = 'denied';
       },
-      { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 },
+      { enableHighAccuracy: true, maximumAge: 60000, timeout: 8000 },
     );
   }
 
@@ -176,12 +177,45 @@ const Store = (() => {
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (geoPermission === 'denied' || !navigator.geolocation) return;
 
-      // Synchronous rewrite: no preventDefault, no popup, no awaiting GPS.
-      // The browser opens WhatsApp with the same gesture as before.
       if (!link.dataset.waBase) link.dataset.waBase = link.href;
       const cached = cachedFix();
-      link.href = cached ? withLocation(link.dataset.waBase, cached) : link.dataset.waBase;
-      refreshLocation();
+      if (cached) {
+        // Instant path: rewrite synchronously and let the browser open with
+        // the original click gesture. Refresh quietly for the next tap.
+        link.href = withLocation(link.dataset.waBase, cached);
+        refreshLocation();
+        return;
+      }
+
+      // Cold start (no fix yet): this gesture is needed for the browser's
+      // permission prompt. Wait at most 4.5s so this first order still carries
+      // the location, then cache it to make every later tap instant.
+      event.preventDefault();
+      const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+      const popup = link.target === '_blank' && !coarse ? window.open('', '_blank') : null;
+      if (popup) popup.opener = null;
+      const open = (loc) => {
+        link.href = loc ? withLocation(link.dataset.waBase, loc) : link.dataset.waBase;
+        if (popup) popup.location.href = link.href;
+        else window.location.href = link.href;
+      };
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const loc = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+          };
+          rememberFix(loc);
+          open(loc);
+        },
+        (err) => {
+          if (err && err.code === 1) geoPermission = 'denied';
+          open(null);
+        },
+        { enableHighAccuracy: true, maximumAge: 60000, timeout: 4500 },
+      );
     });
   }
 
