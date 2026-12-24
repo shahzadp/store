@@ -135,7 +135,7 @@ const Store = (() => {
         geoRefreshing = false;
         if (err && err.code === 1) geoPermission = 'denied';
       },
-      { enableHighAccuracy: true, maximumAge: 60000, timeout: 8000 },
+      { enableHighAccuracy: true, maximumAge: 60000, timeout: 12000 },
     );
   }
 
@@ -158,6 +158,10 @@ const Store = (() => {
   /** Every WhatsApp link on the site goes through wa.me, so one delegated
       listener covers product cards, the buy strip and general chat links. */
   function initWhatsAppLocation() {
+    // Prime a precise fix as soon as the page loads. If permission is already
+    // granted, or the browser shows its one-time prompt here, the cache is
+    // ready before the shopper's very first Buy tap.
+    refreshLocation();
     if (navigator.permissions && navigator.permissions.query) {
       navigator.permissions.query({ name: 'geolocation' }).then((perm) => {
         geoPermission = perm.state;
@@ -166,9 +170,7 @@ const Store = (() => {
           geoPermission = perm.state;
           if (perm.state === 'granted') refreshLocation();
         });
-      }).catch(() => { refreshLocation(); });
-    } else {
-      refreshLocation();
+      }).catch(() => {});
     }
 
     document.addEventListener('click', (event) => {
@@ -188,8 +190,10 @@ const Store = (() => {
       }
 
       // Cold start (no fix yet): this gesture is needed for the browser's
-      // permission prompt. Wait at most 4.5s so this first order still carries
-      // the location, then cache it to make every later tap instant.
+      // permission prompt. Give the first precise fix up to 9s (the same
+      // budget the app uses); if GPS is slow after permission was granted,
+      // fall back to a quick network/Wi-Fi fix so this first order still
+      // carries a location link. Later taps use the cache instantly.
       event.preventDefault();
       const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
       const popup = link.target === '_blank' && !coarse ? window.open('', '_blank') : null;
@@ -199,22 +203,31 @@ const Store = (() => {
         if (popup) popup.location.href = link.href;
         else window.location.href = link.href;
       };
+      const finish = (pos) => {
+        const loc = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+        };
+        rememberFix(loc);
+        open(loc);
+      };
 
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const loc = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            accuracy: pos.coords.accuracy,
-          };
-          rememberFix(loc);
-          open(loc);
-        },
+        finish,
         (err) => {
-          if (err && err.code === 1) geoPermission = 'denied';
-          open(null);
+          if (err && err.code === 1) {
+            geoPermission = 'denied';
+            open(null);
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            finish,
+            () => open(null),
+            { enableHighAccuracy: false, maximumAge: 60000, timeout: 3000 },
+          );
         },
-        { enableHighAccuracy: true, maximumAge: 60000, timeout: 4500 },
+        { enableHighAccuracy: true, maximumAge: 60000, timeout: 9000 },
       );
     });
   }
