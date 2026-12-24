@@ -684,28 +684,8 @@ const Store = (() => {
     deliveryPercentLow = Number(Catalog.getSetting('delivery_percent_low')) || 0;
     deliveryThresholdPaisa = Number(Catalog.getSetting('delivery_threshold_paisa')) || 100000;
 
-    // The free-delivery offer used to be a sticky bar at the top of every
-    // page. It is now announced once, as a claimable voucher (voucher.js),
-    // and stated quietly in the footer. The figure still comes from the
-    // catalog, so it cannot drift from the app's.
-    const threshold = Number(Catalog.getSetting('free_delivery_over_paisa'));
-    const deliveryNote =
-      Catalog.getSetting('voucher_title') ||
-      (Number.isFinite(threshold) && threshold > 0
-        ? `Free delivery over ${formatPrice(threshold)}`
-        : '');
-    document.querySelectorAll('[data-delivery-note]').forEach((el) => {
-      if (deliveryNote) {
-        el.textContent = deliveryNote;
-        el.removeAttribute('hidden');
-      } else {
-        el.remove();
-      }
-    });
-
-    // Removing the bar changed the sticky chrome's height; re-measure so the
-    // header docks to the top. sticky.js is not loaded on every page, hence
-    // the guard.
+    // The free-delivery offer is announced once, as a claimable voucher
+    // (voucher.js), and is not repeated in the footer.
     if (typeof syncStickyOffsets === 'function') syncStickyOffsets();
 
     // Save toggles, the badge and quick view all work off delegated clicks and

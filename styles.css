@@ -1677,13 +1677,6 @@ body.voucher-open {
   color: var(--ink-on-dark-muted);
 }
 
-.footer__note {
-  margin-top: 6px;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  color: var(--ink-on-dark-muted);
-}
-
 /* ==========================================================================
    Mobile — matches the 390px Store Mobile artboard
    ========================================================================== */
