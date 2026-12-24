@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-18T20:31:52.621Z",
+  "generated_at": "2026-12-24T16:48:26.538Z",
   "store": {
     "name": "Alex Store",
     "whatsapp": "923288304524",
@@ -21,35 +21,10 @@
   },
   "products": [
     {
-      "slug": "french-fries",
-      "name": "French Fries",
-      "category": "Food & Drinks",
-      "price_cents": 35000,
-      "in_stock": true,
-      "description": "Golden fries, cut thin and fried to order, salted the moment they come up.",
-      "details": "Cut thin and fried twice: once to cook them through, again to crisp the outside. That second fry is why they stay crisp on the way to you instead of steaming soft in the box. Salted the moment they come out of the oil, while the surface still holds it. Served with ketchup; ask for chilli garlic instead if you prefer.\n\nOnce an order has been dispatched, a cancellation fee applies.",
-      "specs": {
-        "Portion": "Regular",
-        "Serves": "1–2",
-        "Cut": "Thin, twice-fried",
-        "Served with": "Ketchup"
-      },
-      "image_url": "https://images.pexels.com/photos/5779487/pexels-photo-5779487.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "tint": "#E8DDF2",
-      "options": [
-        {
-          "key": "cold_drink",
-          "label": "Cold drink",
-          "desc": "500ml",
-          "price_cents": 10000
-        }
-      ],
-      "vector": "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"
-    },
-    {
       "slug": "zinger-burger",
       "name": "Zinger Burger",
       "category": "Food & Drinks",
+      "vendor": "Sikander Mughal",
       "price_cents": 55000,
       "in_stock": true,
       "description": "Buttermilk-marinated chicken fillet in a crisp spiced crust, in a soft sesame bun.",
@@ -60,11 +35,11 @@
         "Heat": "Mild",
         "Bun": "Toasted sesame"
       },
-      "image_url": "https://images.pexels.com/photos/17121731/pexels-photo-17121731.jpeg?auto=compress&cs=tinysrgb&w=800",
+      "image_url": "https://eyiyoluyrkgtquvqipxk.supabase.co/storage/v1/object/public/product-images/products/1797471382635-knqo3e.jpg",
       "tint": "#CFC3E3",
       "options": [
         {
-          "key": "cold_drink",
+          "key": "cold-drink",
           "label": "Cold drink",
           "desc": "500ml",
           "price_cents": 10000
@@ -73,28 +48,10 @@
       "vector": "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"
     },
     {
-      "slug": "roti",
-      "name": "Roti",
-      "category": "Food & Drinks",
-      "price_cents": 8000,
-      "in_stock": true,
-      "description": "Hand-rolled whole-wheat flatbread, cooked fresh on the tawa.",
-      "details": "Hand-rolled and cooked to order on a hot tawa, then held briefly over the flame so it puffs and stays soft rather than turning brittle. Whole-wheat flour and no shortening, and no oil brushed on at the end, so it is as good with a dry kebab as with a curry.\n\nOnce an order has been dispatched, a cancellation fee applies.",
-      "specs": {
-        "Pieces": "2",
-        "Flour": "Whole wheat",
-        "Cooked": "Fresh on the tawa",
-        "No": "Shortening or oil"
-      },
-      "image_url": "https://images.pexels.com/photos/12427834/pexels-photo-12427834.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "tint": "#D9CCEA",
-      "options": [],
-      "vector": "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"
-    },
-    {
       "slug": "stoneware-mug",
       "name": "Stoneware Mug",
       "category": "Kitchen",
+      "vendor": "Sikander Mughal",
       "price_cents": 780000,
       "in_stock": true,
       "description": "Glazed stoneware, holds heat well and goes in the dishwasher.",
@@ -115,6 +72,7 @@
       "slug": "linen-throw",
       "name": "Linen Throw",
       "category": "Textiles",
+      "vendor": "Sikander Mughal",
       "price_cents": 1780000,
       "in_stock": true,
       "description": "Woven European flax, softens with every wash.",
@@ -134,6 +92,7 @@
       "slug": "glass-carafe",
       "name": "Glass Carafe",
       "category": "Kitchen",
+      "vendor": "Sikander Mughal",
       "price_cents": 1170000,
       "in_stock": true,
       "description": "Borosilicate glass with a cork stopper, pours without dripping.",
@@ -154,6 +113,7 @@
       "slug": "soy-candle",
       "name": "Soy Candle",
       "category": "Candles",
+      "vendor": "Sikander Mughal",
       "price_cents": 670000,
       "in_stock": true,
       "description": "Rapeseed and coconut wax, unscented, about 40 hours of burn.",
@@ -174,6 +134,7 @@
       "slug": "ceramic-vase",
       "name": "Ceramic Vase",
       "category": "Decor",
+      "vendor": "Sikander Mughal",
       "price_cents": 1560000,
       "in_stock": true,
       "description": "Wheel-thrown stoneware with a matte white glaze.",
@@ -194,6 +155,7 @@
       "slug": "wool-cushion",
       "name": "Wool Cushion",
       "category": "Textiles",
+      "vendor": "Sikander Mughal",
       "price_cents": 1330000,
       "in_stock": true,
       "description": "Lambswool cover with a feather-down insert, 45cm square.",
@@ -214,6 +176,7 @@
       "slug": "serving-bowl",
       "name": "Serving Bowl",
       "category": "Kitchen",
+      "vendor": "Sikander Mughal",
       "price_cents": 1000000,
       "in_stock": true,
       "description": "Shallow glazed bowl, nests with the others to save shelf space.",
@@ -234,6 +197,7 @@
       "slug": "stoneware-pitcher",
       "name": "Stoneware Pitcher",
       "category": "Kitchen",
+      "vendor": "Sikander Mughal",
       "price_cents": 2450000,
       "in_stock": true,
       "description": "A heavy stoneware pitcher for water or wine, glazed in a soft matte cream.",
@@ -254,6 +218,7 @@
       "slug": "brass-tray",
       "name": "Brass Tray",
       "category": "Decor",
+      "vendor": "Sikander Mughal",
       "price_cents": 1450000,
       "in_stock": true,
       "description": "Unlacquered brass that darkens to a deeper patina over time.",
@@ -268,29 +233,188 @@
       "tint": "#D9CCEA",
       "options": [],
       "vector": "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"
+    },
+    {
+      "slug": "beef-koftey-10",
+      "name": "BEEF Koftey بیف کوفے",
+      "category": "Food & Drinks",
+      "vendor": "Mughal Pakwan",
+      "price_cents": 120000,
+      "in_stock": true,
+      "description": "12 pieces",
+      "details": "12 pieces\n\nOnce an order has been dispatched, a cancellation fee applies.",
+      "specs": {
+        "Pieces": "12 pieces"
+      },
+      "image_url": "https://ozlsuvmkbxrikmlkkoqb.supabase.co/storage/v1/object/public/photos/items/1797453826604-5qead6.jpg",
+      "tint": null,
+      "options": [],
+      "vector": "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"
+    },
+    {
+      "slug": "chicken-nuggets-11",
+      "name": "Chicken Nuggets",
+      "category": "Food & Drinks",
+      "vendor": "Mughal Pakwan",
+      "price_cents": 65000,
+      "in_stock": true,
+      "description": "12 pieces",
+      "details": "12 pieces\n\nOnce an order has been dispatched, a cancellation fee applies.",
+      "specs": {
+        "Pieces": "12 pieces"
+      },
+      "image_url": "https://ozlsuvmkbxrikmlkkoqb.supabase.co/storage/v1/object/public/photos/items/1797515182340-p0ubeo.jpg",
+      "tint": null,
+      "options": [],
+      "vector": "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"
+    },
+    {
+      "slug": "chicken-potato-cutlets-12",
+      "name": "Chicken Potato Cutlets",
+      "category": "Food & Drinks",
+      "vendor": "Mughal Pakwan",
+      "price_cents": 65000,
+      "in_stock": true,
+      "description": "12 pieces",
+      "details": "12 pieces\n\nOnce an order has been dispatched, a cancellation fee applies.",
+      "specs": {
+        "Pieces": "12 pieces"
+      },
+      "image_url": "https://ozlsuvmkbxrikmlkkoqb.supabase.co/storage/v1/object/public/photos/items/1797515215846-rwfmj6.jpg",
+      "tint": null,
+      "options": [],
+      "vector": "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"
+    },
+    {
+      "slug": "chicken-shami-kabab-3",
+      "name": "Chicken Shami Kabab",
+      "category": "Food & Drinks",
+      "vendor": "Mughal Pakwan",
+      "price_cents": 70000,
+      "in_stock": true,
+      "description": "12 pieces",
+      "details": "12 pieces\n\nOnce an order has been dispatched, a cancellation fee applies.",
+      "specs": {
+        "Pieces": "12 pieces"
+      },
+      "image_url": "https://ozlsuvmkbxrikmlkkoqb.supabase.co/storage/v1/object/public/photos/items/1797452375464-8bx9rg.png",
+      "tint": null,
+      "options": [],
+      "vector": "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"
+    },
+    {
+      "slug": "chicken-koftey-4",
+      "name": "Chicken Koftey",
+      "category": "Food & Drinks",
+      "vendor": "Mughal Pakwan",
+      "price_cents": 100000,
+      "in_stock": true,
+      "description": "12 pieces",
+      "details": "12 pieces\n\nOnce an order has been dispatched, a cancellation fee applies.",
+      "specs": {
+        "Pieces": "12 pieces"
+      },
+      "image_url": "https://ozlsuvmkbxrikmlkkoqb.supabase.co/storage/v1/object/public/photos/items/1797452420374-fsyxat.png",
+      "tint": null,
+      "options": [],
+      "vector": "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"
+    },
+    {
+      "slug": "chicken-gola-kabab-5",
+      "name": "Chicken Gola Kabab",
+      "category": "Food & Drinks",
+      "vendor": "Mughal Pakwan",
+      "price_cents": 100000,
+      "in_stock": true,
+      "description": "12 pieces",
+      "details": "12 pieces\n\nOnce an order has been dispatched, a cancellation fee applies.",
+      "specs": {
+        "Pieces": "12 pieces"
+      },
+      "image_url": "https://ozlsuvmkbxrikmlkkoqb.supabase.co/storage/v1/object/public/photos/items/1797452459223-9zzdt1.png",
+      "tint": null,
+      "options": [],
+      "vector": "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"
+    },
+    {
+      "slug": "chicken-chapli-kabab-8",
+      "name": "Chicken Chapli Kabab",
+      "category": "Food & Drinks",
+      "vendor": "Mughal Pakwan",
+      "price_cents": 130000,
+      "in_stock": true,
+      "description": "12 pieces",
+      "details": "12 pieces\n\nOnce an order has been dispatched, a cancellation fee applies.",
+      "specs": {
+        "Pieces": "12 pieces"
+      },
+      "image_url": "https://ozlsuvmkbxrikmlkkoqb.supabase.co/storage/v1/object/public/photos/items/1797453520720-rs567e.jpg",
+      "tint": null,
+      "options": [],
+      "vector": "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"
+    },
+    {
+      "slug": "chicken-seekh-kabab-9",
+      "name": "Chicken Seekh Kabab",
+      "category": "Food & Drinks",
+      "vendor": "Mughal Pakwan",
+      "price_cents": 120000,
+      "in_stock": true,
+      "description": "12 pieces",
+      "details": "12 pieces\n\nOnce an order has been dispatched, a cancellation fee applies.",
+      "specs": {
+        "Pieces": "12 pieces"
+      },
+      "image_url": "https://ozlsuvmkbxrikmlkkoqb.supabase.co/storage/v1/object/public/photos/items/1797453576960-pd06k3.png",
+      "tint": null,
+      "options": [],
+      "vector": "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"
     }
   ],
   "collections": [
     {
-      "slug": "the-quiet-edit",
-      "title": "The Quiet Edit",
-      "description": "A restrained palette of stoneware, linen and brass chosen to sit easily in an already-lived room.",
-      "image_url": null,
-      "tint": "#D9CCEA"
+      "slug": "the-lahore-table",
+      "title": "The Lahore Table",
+      "description": "Brass tumblers, earthenware and marigolds on a wooden table set for a real meal. Nothing precious, everything welcome.",
+      "image_url": "https://eyiyoluyrkgtquvqipxk.supabase.co/storage/v1/object/public/product-images/collections/the-lahore-table.jpg",
+      "tint": "#1d1d1f",
+      "sort_order": 10
     },
     {
-      "slug": "table-and-tide",
-      "title": "Table & Tide",
-      "description": "Pieces for the everyday table — mugs, carafes and bowls made to be used daily and washed often.",
-      "image_url": null,
-      "tint": "#CFC3E3"
+      "slug": "made-to-be-used",
+      "title": "Made to Be Used",
+      "description": "Herbs in terracotta, woven cane and leather that darkens with use. Things meant to live in a home, not stay in a box.",
+      "image_url": "https://eyiyoluyrkgtquvqipxk.supabase.co/storage/v1/object/public/product-images/collections/made-to-be-used.jpg",
+      "tint": "#1d1d1f",
+      "sort_order": 20
     },
     {
-      "slug": "soft-light",
-      "title": "Soft Light",
-      "description": "Candles and objects that catch a low, late light. Best near a window at the end of the day.",
-      "image_url": null,
-      "tint": "#E3D6EE"
+      "slug": "bold-taste-in-apparel",
+      "title": "Bold Taste in Apparel",
+      "description": "Strong colour, clean lines and fabric that moves. An editorial study in dressing with conviction, without needing a logo to say so.",
+      "image_url": "https://eyiyoluyrkgtquvqipxk.supabase.co/storage/v1/object/public/product-images/collections/bold-taste-in-apparel.jpg",
+      "tint": "#1d1d1f",
+      "sort_order": 30
+    }
+  ],
+  "vendors": [
+    {
+      "name": "Sikander Mughal",
+      "description": "Founder & CEO of Alex Store",
+      "image_url": "https://eyiyoluyrkgtquvqipxk.supabase.co/storage/v1/object/public/product-images/products/1797819918627-1npluy.jpg",
+      "whatsapp": "923288304524",
+      "link_url": null,
+      "portfolio_url": "https://shahzadp.github.io/portfolio/",
+      "verified": "gold"
+    },
+    {
+      "name": "Mughal Pakwan",
+      "description": "Frozen Foods",
+      "image_url": "https://eyiyoluyrkgtquvqipxk.supabase.co/storage/v1/object/public/product-images/products/1797959940624-iugv42.jpg",
+      "whatsapp": "923707293980",
+      "link_url": "https://www.tiktok.com/@mughal.pakwan.fro?_r=1&_t=ZS-9CRfEs1dvL0",
+      "portfolio_url": null,
+      "verified": "blue"
     }
   ],
   "search_model": "ternlight/base@0.1.1"

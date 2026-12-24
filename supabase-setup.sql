@@ -45,7 +45,7 @@ create policy "Admin can delete the catalog"
   using (true);
 
 grant select on public.catalog_files to anon, authenticated;
-grant insert, update, delete on public.catalog_files to authenticated;
+grant insert, update, delete on public.catalog_files to authenticated, service_role;
 
 -- ── 2. Publish history ──────────────────────────────────────────────────────
 -- One row per publish, holding both files, so "Restore" in the admin panel is
@@ -77,7 +77,7 @@ create policy "Admin can delete the history"
   to authenticated
   using (true);
 
-grant select, insert, delete on public.catalog_history to authenticated;
+grant select, insert, delete on public.catalog_history to authenticated, service_role;
 grant usage, select on sequence public.catalog_history_id_seq to authenticated;
 
 -- ── 3. Product images ──────────────────────────────────────────────────────
