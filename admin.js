@@ -1596,10 +1596,9 @@ $('#vendor-list').addEventListener('click', (event) => {
 });
 
 /* ---------------------------------------------------------------- traffic */
-/* GoatCounter stats. The API token is a secret: it is kept in this browser's
-   localStorage and sent only to the two GoatCounter sites below. */
-
-const GC_TOKEN_KEY = 'alex-store.goatcounter-token';
+/* GoatCounter stats. The API token is a Supabase Edge Function secret: the
+   browser authenticates with the signed-in admin session and never sees or
+   stores the token. */
 
 // The two GoatCounter sites this admin reads. They are separate sites - the
 // portfolio's numbers are not inside the store's - so each gets its own block.
@@ -1622,24 +1621,6 @@ let gcRange = (() => {
   try { return localStorage.getItem(GC_RANGE_KEY) || 'week'; } catch (_) { return 'week'; }
 
 })();
-
-function gcToken() {
-
-  try { return localStorage.getItem(GC_TOKEN_KEY) || ''; } catch (_) { return ''; }
-
-}
-
-function gcSaveToken(value) {
-
-  try {
-
-    if (value) localStorage.setItem(GC_TOKEN_KEY, value);
-
-    else localStorage.removeItem(GC_TOKEN_KEY);
-
-  } catch (_) { /* private mode: the field still works for this visit */ }
-
-}
 
 function gcCacheKey(site, range) {
 
@@ -1685,9 +1666,9 @@ function gcStart(range) {
 
 async function gcFetch(host, path) {
 
-  const token = gcToken();
+  const session = await Cloud.valid();
 
-  if (!token) throw new Error('Add a GoatCounter API token first.');
+  if (!session) throw new Error('Please sign in first.');
 
   let response;
 
@@ -1699,7 +1680,11 @@ async function gcFetch(host, path) {
 
         method: 'POST',
 
-        headers: { 'Content-Type': 'application/json', 'x-goatcounter-token': token },
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${session.access_token}`,
+        },
 
         body: JSON.stringify({ host: new URL(host).hostname, path }),
 
@@ -1719,9 +1704,11 @@ async function gcFetch(host, path) {
 
   }
 
-  if (response.status === 401) throw new Error('Token not accepted - check it in GoatCounter under your username > API.');
+  if (response.status === 401) throw new Error('Your admin session expired - sign in again.');
 
-  if (response.status === 403) throw new Error(`This token cannot read ${new URL(host).hostname}.`);
+  if (response.status === 403) throw new Error(`The server token cannot read ${new URL(host).hostname}.`);
+
+  if (response.status === 503) throw new Error('Stats token is not configured on the server yet.');
 
   if (!response.ok) {
 
@@ -1804,20 +1791,6 @@ function renderTraffic(box, total, hits, details = {}, stamp = '') {
 
 async function loadTraffic() {
 
-  $('#gc-token').value = gcToken();
-
-  const boxes = GC_SITES.map((site) => $(site.box));
-
-  if (!gcToken()) {
-
-    boxes.forEach((box) => { box.innerHTML = '<p class="muted">Paste a token to load the stats.</p>'; });
-
-    $('#gc-status').textContent = '';
-
-    return;
-
-  }
-
   const start = gcStart(gcRange).toISOString();
 
   const end = new Date().toISOString();
@@ -1890,33 +1863,8 @@ async function loadTraffic() {
 
 }
 
-$('#gc-save').addEventListener('click', () => {
-
-  gcSaveToken($('#gc-token').value.trim());
-
-  loadTraffic();
-
-});
-
-$('#gc-token').addEventListener('keydown', (event) => {
-
-  if (event.key !== 'Enter') return;
-
-  event.preventDefault();
-
-  $('#gc-save').click();
-
-});
-
-$('#gc-clear').addEventListener('click', () => {
-
-  gcSaveToken('');
-
-  $('#gc-token').value = '';
-
-  loadTraffic();
-
-});
+// Remove any token left in localStorage by the old browser-side setup.
+try { localStorage.removeItem('alex-store.goatcounter-token'); } catch (_) {}
 
 document.querySelectorAll('#traffic-card [data-range]').forEach((button) => {
 
@@ -1939,10 +1887,6 @@ document.querySelectorAll('#traffic-card [data-range]').forEach((button) => {
   });
 
 });
-
-// The token and range are already on this device: fill the field before the
-// panel is opened, so it never looks like it was forgotten.
-$('#gc-token').value = gcToken();
 
 /* ------------------------------------------------------------------- boot */
 

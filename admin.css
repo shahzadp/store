@@ -470,7 +470,7 @@ summary {
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: #000 url('./icons/admin-192.png?v=125') center / cover no-repeat;
+  background: #000 url('./icons/admin-192.png?v=126') center / cover no-repeat;
   border: 1px solid var(--line);
   color: transparent;
   font-size: 0;
@@ -603,7 +603,7 @@ summary {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: #000 url('./icons/admin-192.png?v=125') center / cover no-repeat;
+  background: #000 url('./icons/admin-192.png?v=126') center / cover no-repeat;
   border: 1px solid #2c2c2e;
   flex: none;
 }

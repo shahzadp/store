@@ -15,9 +15,9 @@
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="./admin-manifest.json">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="./icons/admin-192.png?v=125">
-<link rel="apple-touch-icon" href="./icons/admin-192.png?v=125">
-<link rel="stylesheet" href="./admin.css?v=125">
+<link rel="icon" href="./icons/admin-192.png?v=126">
+<link rel="apple-touch-icon" href="./icons/admin-192.png?v=126">
+<link rel="stylesheet" href="./admin.css?v=126">
 </head>
 <body>
 
@@ -309,17 +309,7 @@
     <!-- Traffic -->
     <section class="card" id="traffic-card">
       <h2>Traffic</h2>
-
-      <div class="field field--wide">
-        <label for="gc-token">API token</label>
-        <div class="field-inline">
-          <input id="gc-token" type="password" autocomplete="off" spellcheck="false"
-                 placeholder="Paste a token from GoatCounter &rarr; API">
-          <button class="btn btn-solid" type="button" id="gc-save">Save</button>
-          <button class="btn btn-ghost" type="button" id="gc-clear">Clear</button>
-        </div>
-        <small>Saved in this browser. Create one in GoatCounter under your username &rarr; API.</small>
-      </div>
+      <p class="muted">Stats load automatically for the signed-in admin. The GoatCounter API token stays on the server.</p>
 
       <div class="traffic__head">
         <div class="traffic__range" role="group" aria-label="Date range">
@@ -456,11 +446,11 @@
   </div>
 </main>
 
-<script src="./vendor/sql-wasm.js?v=125"></script>
-<script src="./supabase-config.js?v=125"></script>
-<script src="./db.js?v=125"></script>
-<script src="./common.js?v=125"></script>
-<script src="./search.js?v=125"></script>
-<script src="./admin.js?v=125"></script>
+<script src="./vendor/sql-wasm.js?v=126"></script>
+<script src="./supabase-config.js?v=126"></script>
+<script src="./db.js?v=126"></script>
+<script src="./common.js?v=126"></script>
+<script src="./search.js?v=126"></script>
+<script src="./admin.js?v=126"></script>
 </body>
 </html>

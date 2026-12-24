@@ -8,7 +8,7 @@
    still opens from the cache when not. Supabase calls are cross-origin and
    deliberately left alone (never cached).
    ========================================================================== */
-const CACHE = 'store-admin-v3';
+const CACHE = 'store-admin-v4';
 const ASSETS = [
   './admin.html',
   './admin.css',
