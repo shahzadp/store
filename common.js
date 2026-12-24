@@ -86,57 +86,66 @@ const Store = (() => {
   }
 
   /* Precise location for delivery, attached to the prefilled order message.
-     High accuracy asks the device for its best fix (GPS on a phone) rather
-     than a coarse network estimate. Nothing is sent until the shopper taps
-     Send in WhatsApp, and a denied/slow fix leaves the normal message alone. */
-  let locationDenied = false;
+     The Buy tap NEVER waits on GPS: the link's href is rewritten synchronously
+     from the last cached fix and the browser opens it at once. A high-accuracy
+     fix is refreshed in the background on load and after each tap, so the
+     coordinates are ready before the shopper needs them. */
   const GEO_CACHE_KEY = 'alexstore.geo.v1';
   let geoCache = (() => {
     try { return JSON.parse(sessionStorage.getItem(GEO_CACHE_KEY) || 'null'); }
     catch (_) { return null; }
   })();
+  let geoPermission = 'prompt';
+  let geoRefreshing = false;
 
   function rememberFix(loc) {
-    if (!loc || (loc.accuracy && loc.accuracy > 50)) return;
+    if (!loc) return;
+    const previous = geoCache;
+    // Keep the more accurate recent fix rather than overwriting GPS with wifi.
+    if (previous && Date.now() - previous.at < 60000 &&
+        (!previous.accuracy || previous.accuracy <= 50) &&
+        (loc.accuracy > 50 || (previous.accuracy && loc.accuracy >= previous.accuracy))) {
+      return;
+    }
     geoCache = { lat: loc.lat, lng: loc.lng, accuracy: loc.accuracy, at: Date.now() };
     try { sessionStorage.setItem(GEO_CACHE_KEY, JSON.stringify(geoCache)); }
     catch (_) { /* private mode */ }
   }
 
-  /** A recent, genuinely precise fix (under 50 m, at most 2 minutes old). */
+  /** Best known fix, up to 10 minutes old. Always paired with a background
+      refresh, so even a stale-ish fix beats holding up the order. */
   function cachedFix() {
-    return geoCache &&
-      Date.now() - geoCache.at < 120000 &&
-      (!geoCache.accuracy || geoCache.accuracy <= 50)
-      ? geoCache
-      : null;
+    return geoCache && Date.now() - geoCache.at < 600000 ? geoCache : null;
   }
 
-  function preciseLocation({ maximumAge = 30000, timeout = 6000 } = {}) {
-    return new Promise((resolve) => {
-      if (!navigator.geolocation) { resolve(null); return; }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({
+  function refreshLocation() {
+    if (geoRefreshing || geoPermission === 'denied' || !navigator.geolocation) return;
+    geoRefreshing = true;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        geoRefreshing = false;
+        rememberFix({
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
           accuracy: pos.coords.accuracy,
-        }),
-        (err) => {
-          if (err && err.code === 1) locationDenied = true;
-          resolve(null);
-        },
-        { enableHighAccuracy: true, maximumAge, timeout },
-      );
-    });
+        });
+      },
+      (err) => {
+        geoRefreshing = false;
+        if (err && err.code === 1) geoPermission = 'denied';
+      },
+      { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 },
+    );
   }
 
-  /** Appends the location line to an existing wa.me URL. Reading and setting
-      the `text` parameter through URL keeps all product/vendor routing intact
+  /** Appends (or replaces) the location line on an existing wa.me URL. Reading
+      and setting `text` through URL keeps all product/vendor routing intact
       and encodes the newline exactly once. */
   function withLocation(waUrl, loc) {
     try {
       const url = new URL(waUrl);
-      const text = url.searchParams.get('text') || '';
+      const text = (url.searchParams.get('text') || '')
+        .replace(/\nLocation: https:\/\/maps\.google\.com\/\?q=[^\n]*$/, '');
       const line = `Location: https://maps.google.com/?q=${loc.lat.toFixed(6)},${loc.lng.toFixed(6)}`;
       url.searchParams.set('text', `${text}\n${line}`);
       return url.toString();
@@ -148,40 +157,31 @@ const Store = (() => {
   /** Every WhatsApp link on the site goes through wa.me, so one delegated
       listener covers product cards, the buy strip and general chat links. */
   function initWhatsAppLocation() {
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then((perm) => {
+        geoPermission = perm.state;
+        if (perm.state === 'granted') refreshLocation();
+        perm.addEventListener?.('change', () => {
+          geoPermission = perm.state;
+          if (perm.state === 'granted') refreshLocation();
+        });
+      }).catch(() => { refreshLocation(); });
+    } else {
+      refreshLocation();
+    }
+
     document.addEventListener('click', (event) => {
       const link = event.target.closest('a[href*="wa.me/"]');
       if (!link || event.defaultPrevented || event.button !== 0 ||
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (locationDenied || !navigator.geolocation) return;
+      if (geoPermission === 'denied' || !navigator.geolocation) return;
 
-      event.preventDefault();
-      // Open a blank tab inside the click gesture; popup blockers would
-      // reject a window.open after the geolocation prompt resolves. Phones
-      // navigate in the same tab so wa.me opens WhatsApp directly.
-      const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-      const popup = link.target === '_blank' && !coarse ? window.open('', '_blank') : null;
-      if (popup) popup.opener = null;
-
-      const open = (loc) => {
-        const dest = loc ? withLocation(link.href, loc) : link.href;
-        if (popup) popup.location.href = dest;
-        else window.location.href = dest;
-      };
-
+      // Synchronous rewrite: no preventDefault, no popup, no awaiting GPS.
+      // The browser opens WhatsApp with the same gesture as before.
+      if (!link.dataset.waBase) link.dataset.waBase = link.href;
       const cached = cachedFix();
-      if (cached) {
-        // Open WhatsApp right away using the last precise fix, then refresh
-        // quietly for the next tap so a slow GPS fix never delays the shopper.
-        open(cached);
-        preciseLocation({ maximumAge: 15000, timeout: 8000 })
-          .then((loc) => { if (loc) rememberFix(loc); });
-        return;
-      }
-
-      preciseLocation().then((loc) => {
-        if (loc) rememberFix(loc);
-        open(loc);
-      });
+      link.href = cached ? withLocation(link.dataset.waBase, cached) : link.dataset.waBase;
+      refreshLocation();
     });
   }
 
@@ -831,7 +831,7 @@ const Store = (() => {
     initSaved,
     initQuickView,
     updateSavedBadges,
-    preciseLocation,
+    refreshLocation,
     withLocation,
     cachedFix,
     rememberFix,
