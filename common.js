@@ -90,8 +90,29 @@ const Store = (() => {
      than a coarse network estimate. Nothing is sent until the shopper taps
      Send in WhatsApp, and a denied/slow fix leaves the normal message alone. */
   let locationDenied = false;
+  const GEO_CACHE_KEY = 'alexstore.geo.v1';
+  let geoCache = (() => {
+    try { return JSON.parse(sessionStorage.getItem(GEO_CACHE_KEY) || 'null'); }
+    catch (_) { return null; }
+  })();
 
-  function preciseLocation() {
+  function rememberFix(loc) {
+    if (!loc || (loc.accuracy && loc.accuracy > 50)) return;
+    geoCache = { lat: loc.lat, lng: loc.lng, accuracy: loc.accuracy, at: Date.now() };
+    try { sessionStorage.setItem(GEO_CACHE_KEY, JSON.stringify(geoCache)); }
+    catch (_) { /* private mode */ }
+  }
+
+  /** A recent, genuinely precise fix (under 50 m, at most 2 minutes old). */
+  function cachedFix() {
+    return geoCache &&
+      Date.now() - geoCache.at < 120000 &&
+      (!geoCache.accuracy || geoCache.accuracy <= 50)
+      ? geoCache
+      : null;
+  }
+
+  function preciseLocation({ maximumAge = 30000, timeout = 6000 } = {}) {
     return new Promise((resolve) => {
       if (!navigator.geolocation) { resolve(null); return; }
       navigator.geolocation.getCurrentPosition(
@@ -104,7 +125,7 @@ const Store = (() => {
           if (err && err.code === 1) locationDenied = true;
           resolve(null);
         },
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 },
+        { enableHighAccuracy: true, maximumAge, timeout },
       );
     });
   }
@@ -141,10 +162,25 @@ const Store = (() => {
       const popup = link.target === '_blank' && !coarse ? window.open('', '_blank') : null;
       if (popup) popup.opener = null;
 
-      preciseLocation().then((loc) => {
+      const open = (loc) => {
         const dest = loc ? withLocation(link.href, loc) : link.href;
         if (popup) popup.location.href = dest;
         else window.location.href = dest;
+      };
+
+      const cached = cachedFix();
+      if (cached) {
+        // Open WhatsApp right away using the last precise fix, then refresh
+        // quietly for the next tap so a slow GPS fix never delays the shopper.
+        open(cached);
+        preciseLocation({ maximumAge: 15000, timeout: 8000 })
+          .then((loc) => { if (loc) rememberFix(loc); });
+        return;
+      }
+
+      preciseLocation().then((loc) => {
+        if (loc) rememberFix(loc);
+        open(loc);
       });
     });
   }
@@ -797,5 +833,7 @@ const Store = (() => {
     updateSavedBadges,
     preciseLocation,
     withLocation,
+    cachedFix,
+    rememberFix,
   };
 })();
